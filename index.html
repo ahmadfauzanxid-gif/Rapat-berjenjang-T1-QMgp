@@ -974,7 +974,7 @@ function renderMeeting(){
  const sh=$('prepareShift')?.value||'A',prepared=preparedRosters[sh];
  if($('preparedStatus'))$('preparedStatus').textContent='Roster otomatis aktif: data mengikuti master karyawan terbaru.';
  $('historyCount').textContent=rosterHistory.length+' riwayat';
- $('rosterHistoryList').innerHTML=rosterHistory.length?'<table style="min-width:800px"><thead><tr><th>Tanggal & Jam Pergantian</th><th>Shift Sebelumnya</th><th>Shift Berikutnya</th><th>Jumlah Karyawan</th><th>Rincian Lokasi & Personel</th></tr></thead><tbody>'+rosterHistory.slice().reverse().map(h=>'<tr><td>'+esc(new Date(h.changedAt).toLocaleString('id-ID'))+'</td><td>'+esc(h.fromShift||'—')+'</td><td>'+esc(h.toShift)+'</td><td>'+h.employees.length+'</td><td class="name">'+h.employees.map(e=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><img src="'+esc(e.photo||employeePlaceholder())+'" style="width:34px;height:40px;object-fit:cover;border-radius:5px"><span><b>'+esc(e.name)+'</b> • '+esc(e.card)+'<br>'+esc(e.role||'—')+' • '+esc(e.location||'Tanpa lokasi')+'</span></div>').join('')+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Belum ada riwayat pergantian shift.</div>';
+ $('rosterHistoryList').innerHTML=rosterHistory.length?'<table style="min-width:900px"><thead><tr><th>Tanggal & Jam Pergantian</th><th>Shift Sebelumnya</th><th>Shift Berikutnya</th><th>Jumlah Karyawan</th><th>Rincian Lokasi & Personel</th><th>Aksi</th></tr></thead><tbody>'+rosterHistory.slice().reverse().map((h,reverseIndex)=>{const historyIndex=rosterHistory.length-1-reverseIndex;return '<tr><td>'+esc(new Date(h.changedAt).toLocaleString('id-ID'))+'</td><td>'+esc(h.fromShift||'—')+'</td><td>'+esc(h.toShift)+'</td><td>'+(h.employees||[]).length+'</td><td class="name">'+(h.employees||[]).map(e=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><img src="'+esc(e.photo||employeePlaceholder())+'" style="width:34px;height:40px;object-fit:cover;border-radius:5px"><span><b>'+esc(e.name)+'</b> • '+esc(e.card)+'<br>'+esc(e.role||'—')+' • '+esc(e.location||'Tanpa lokasi')+'</span></div>').join('')+'</td><td><button type="button" class="btn secondary" data-history-delete="'+historyIndex+'" style="padding:6px 10px">Hapus</button></td></tr>';}).join('')+'</tbody></table>':'<div class="roster-empty">Belum ada riwayat pergantian shift.</div>';
  renderBajaMeeting();
 }
 
@@ -1005,6 +1005,24 @@ $('locationRoster').addEventListener('click',event=>{
  if(button)removeRosterPlacement(button.getAttribute('data-roster-remove')).catch(error=>{console.error(error);alert('Gagal menghapus penempatan: '+error.message)});
 });
 $('historyToggle').onclick=()=>{const content=$('rosterHistoryContent'),button=$('historyToggle'),expanded=button.getAttribute('aria-expanded')==='true';content.hidden=expanded;button.setAttribute('aria-expanded',String(!expanded));button.firstChild.textContent=expanded?'Lihat riwayat · ':'Tutup riwayat · ';};
+$('rosterHistoryList').addEventListener('click',async event=>{
+ const button=event.target.closest('[data-history-delete]');
+ if(!button)return;
+ const index=Number(button.getAttribute('data-history-delete'));
+ if(!Number.isInteger(index)||index<0||index>=rosterHistory.length)return;
+ const entry=rosterHistory[index];
+ if(!confirm('Hapus satu catatan riwayat pergantian shift ini? Data master karyawan dan penempatan aktif tidak akan dihapus.'))return;
+ rosterHistory.splice(index,1);
+ try{
+  await saveKV('rosterHistory',rosterHistory);
+  renderMeeting();
+  if(typeof pushCloud==='function'&&currentUser&&currentRole==='admin')await pushCloud();
+  alert('Catatan riwayat berhasil dihapus.');
+ }catch(error){
+  console.error(error);
+  alert('Riwayat gagal dihapus: '+(error.message||'periksa koneksi'));
+ }
+});
 $('prepareShift').onchange=renderMeeting;
 $('prepareRoster').onclick=async()=>{const sh=$('prepareShift').value,list=employees.filter(e=>e.shift===sh);if(!list.length){alert('Belum ada karyawan pada Shift '+sh+'. Perbarui Data Karyawan terlebih dahulu.');return;}preparedRosters[sh]={shift:sh,employees:cloneRosterEmployees(list),preparedAt:new Date().toISOString()};await saveKV('preparedRosters',preparedRosters);renderMeeting();alert('Persiapan Shift '+sh+' tersimpan. Tampilan shift aktif belum berubah.');};
 $('activateRoster').onclick=async()=>{const sh=$('prepareShift').value,prepared=preparedRosters[sh];if(!prepared||!prepared.employees.length){alert('Simpan persiapan Shift '+sh+' terlebih dahulu sebelum mengaktifkan.');return;}if(!confirm('Aktifkan Shift '+sh+' sekarang? Tampilan rapat akan berubah dan shift aktif sebelumnya disimpan ke riwayat.'))return;if(activeRoster){rosterHistory.push({changedAt:new Date().toISOString(),fromShift:activeRoster.shift||'',toShift:sh,employees:cloneRosterEmployees(activeRoster.employees||[])});await saveKV('rosterHistory',rosterHistory);}activeRoster={shift:sh,employees:cloneRosterEmployees(prepared.employees),activatedAt:new Date().toISOString()};await saveKV('activeRoster',activeRoster);renderMeeting();alert('Shift '+sh+' sekarang aktif. Riwayat shift sebelumnya telah disimpan.');};
@@ -1086,18 +1104,30 @@ window.__T1={
   try{
    const replace=(name,items)=>new Promise((resolve,reject)=>{const tx=db.transaction(name,'readwrite'),os=tx.objectStore(name);os.clear();(items||[]).forEach(item=>os.put(item));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Gagal memperbarui database lokal'))});
    const savedFolderHandle=await getKV('folderHandle');
-   await replace('kv',(snapshot.kv||[]).filter(x=>x.key!=='folderHandle'));
-   if(savedFolderHandle)await req(store('kv','readwrite').put({key:'folderHandle',value:savedFolderHandle}));
-   // Preserve employee records already imported on this device.
-   // Merge cloud records by ID Card instead of clearing the local employee store.
+   // Preserve employee records and photos locally, then merge cloud employee master data.
    const localEmployees=await req(store('employees').getAll());
    const mergedEmployees=new Map();
    [...localEmployees,...(snapshot.employees||[])].forEach(item=>{
-    const card=String(item.card||'').trim();
-    const key=card||String(item.id);
-    mergedEmployees.set(key,{...(mergedEmployees.get(key)||{}),...item});
+    const card=String(item.card||'').trim(),key=card||String(item.id);
+    const previous=mergedEmployees.get(key)||{};
+    mergedEmployees.set(key,{...previous,...item,photo:item.photo||previous.photo||''});
    });
-   await replace('employees',[...mergedEmployees.values()]);
+   const allEmployees=[...mergedEmployees.values()];
+   const employeeById=new Map(),employeeByCard=new Map();
+   allEmployees.forEach(e=>{if(e.id!=null)employeeById.set(String(e.id),e);if(e.card)employeeByCard.set(String(e.card).trim(),e);});
+   const hydrateRoster=value=>{
+    if(Array.isArray(value))return value.map(hydrateRoster);
+    if(value&&typeof value==='object'){
+     const out={};for(const [key,item] of Object.entries(value))out[key]=hydrateRoster(item);
+     if(('card'in out||'id'in out)&&!out.photo){const match=(out.card&&employeeByCard.get(String(out.card).trim()))||(out.id!=null&&employeeById.get(String(out.id)));if(match?.photo)out.photo=match.photo;}
+     return out;
+    }
+    return value;
+   };
+   const hydratedKv=(snapshot.kv||[]).filter(x=>x.key!=='folderHandle').map(item=>({key:item.key,value:['activeRoster','preparedRosters','rosterHistory'].includes(String(item.key))?hydrateRoster(item.value):item.value}));
+   await replace('kv',hydratedKv);
+   if(savedFolderHandle)await req(store('kv','readwrite').put({key:'folderHandle',value:savedFolderHandle}));
+   await replace('employees',allEmployees);
    await replace('manual',snapshot.manual||[]);
    employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());
    boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;
@@ -1123,7 +1153,43 @@ function setSignedIn(user){currentUser=user||null;$('provisionEmployeeAccounts')
 function paths(){const root=`dashboardT1/${adminUid}`;return {root,meta:doc(firestore,root,'meta','main'),kv:collection(firestore,root,'kv'),employees:collection(firestore,root,'employees'),manual:collection(firestore,root,'manual')}}
 async function commitInChunks(ops){for(let i=0;i<ops.length;i+=450){const batch=writeBatch(firestore);ops.slice(i,i+450).forEach(op=>op(batch));await batch.commit()}}
 async function publishPublicSnapshot(){if(!currentUser||currentRole!=='admin')return;const safe=await window.__T1.exportPublicSnapshot();await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(async ({setDoc})=>{await setDoc(doc(firestore,'publicDashboard','current'),{...safe,publishedAt:serverTimestamp(),publisherUid:ADMIN_UID});});}
-async function pushCloud(){if(!currentUser||currentRole!=='admin'||syncBusy)return;syncBusy=true;try{await window.__T1_READY;const snap=await window.__T1.exportSnapshot(),p=paths();const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const ops=[];const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const item of snap.kv)ops.push(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}));for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));await commitInChunks(ops);await publishPublicSnapshot();localPending=false;status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));}catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}finally{syncBusy=false}}
+function rosterWithoutPhotos(value){
+ if(Array.isArray(value))return value.map(rosterWithoutPhotos);
+ if(value&&typeof value==='object'){
+  const out={};
+  for(const [key,item] of Object.entries(value)){
+   if(key==='photo'||key==='photoData'||key==='photoUrlData')continue;
+   out[key]=rosterWithoutPhotos(item);
+  }
+  return out;
+ }
+ return value;
+}
+async function pushCloud(){
+ if(!currentUser||currentRole!=='admin'||syncBusy)return;
+ syncBusy=true;
+ try{
+  await window.__T1_READY;
+  const snap=await window.__T1.exportSnapshot(),p=paths();
+  const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);
+  const ops=[],kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));
+  for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));
+  for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));
+  for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));
+  for(const item of snap.kv){
+   // Roster snapshots can contain many embedded employee photos and exceed Firestore's 1 MiB document limit.
+   // Photos remain in employee master documents; only roster metadata is stored in these KV documents.
+   const value=['activeRoster','preparedRosters','rosterHistory'].includes(String(item.key))?rosterWithoutPhotos(item.value):item.value;
+   ops.push(b=>b.set(doc(p.kv,String(item.key)),{value}));
+  }
+  for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));
+  for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));
+  ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));
+  await commitInChunks(ops);await publishPublicSnapshot();localPending=false;
+  status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));
+ }catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}
+ finally{syncBusy=false}
+}
 async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){if(currentRole==='admin'){await pushCloud();return}throw new Error('Database Admin belum memiliki data. Minta Admin melakukan sinkronisasi.')}status('Mengambil data terbaru dari database Admin…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data terbaru berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
 function schedulePush(){if(!currentUser||currentRole!=='admin'||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
 window.__t1CloudNotify=schedulePush;
