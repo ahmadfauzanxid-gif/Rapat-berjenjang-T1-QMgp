@@ -460,7 +460,7 @@ body.employee-view .admin-only{display:none!important}
   </section>
   <section class="meeting-slide" data-slide="1" aria-label="Slide 2: Personel bertugas">
    <div class="meeting-slide-heading"><span>SLIDE 2 / 3</span><h2>PERSONEL BERTUGAS</h2><p>Penempatan karyawan berdasarkan shift dan lokasi kerja.</p></div>
- <section class="panel meeting-section meeting-roster-section"><div class="sectionhead"><div class="meeting-section-heading"><span class="meeting-section-kicker">PERSONEL BERTUGAS</span><h2>Penempatan Karyawan per Lokasi</h2><p>Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.</p></div><span class="pill" id="meetingDate"></span></div><div class="roster-control"><div><b id="activeRosterLabel">Tampilan awal: seluruh data karyawan</b><div class="note" id="rosterUpdatedAt">Belum ada aktivasi shift.</div></div><div class="toolbar"><label class="note" for="prepareShift">Siapkan shift:</label><select id="prepareShift"><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select><button class="btn secondary" id="prepareRoster">Simpan persiapan</button><button class="btn" id="activateRoster">AKTIFKAN SHIFT BARU</button></div></div><div class="note" id="preparedStatus">Belum ada data persiapan shift.</div><div class="location-grid" id="locationRoster"></div><div class="roster-history"><div class="sectionhead"><h2>Riwayat Pergantian Shift</h2><button type="button" class="pill roster-history-toggle" id="historyToggle" aria-expanded="false" aria-controls="rosterHistoryContent">Lihat riwayat · <span id="historyCount">0 riwayat</span></button></div><div id="rosterHistoryContent" class="roster-history-content" hidden><div id="rosterHistoryList" class="tablewrap"></div></div></div></section>
+ <section class="panel meeting-section meeting-roster-section"><div class="sectionhead"><div class="meeting-section-heading"><span class="meeting-section-kicker">PERSONEL BERTUGAS</span><h2>Penempatan Karyawan per Lokasi</h2><p>Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.</p></div><span class="pill" id="meetingDate"></span></div><div class="roster-control"><div><b id="activeRosterLabel">Tampilan awal: seluruh data karyawan</b><div class="note" id="rosterUpdatedAt">Belum ada aktivasi shift.</div></div><div class="toolbar"><label class="note" for="prepareShift">Siapkan shift:</label><select id="prepareShift"><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select><button class="btn secondary" id="prepareRoster">Simpan persiapan</button><button class="btn" id="activateRoster">AKTIFKAN SHIFT BARU</button></div><div class="toolbar" style="margin-top:10px;flex-wrap:wrap"><label class="note" for="rotationEffectiveAt">Jadwalkan rotasi 8 jam mulai:</label><input id="rotationEffectiveAt" type="datetime-local" style="max-width:230px"><button type="button" class="btn secondary" id="prepareRotation8h">Siapkan rotasi A → B → C</button></div></div><div class="note" id="rotationPlanStatus">Belum ada jadwal rotasi 8 jam.</div><div class="note" id="preparedStatus">Belum ada data persiapan shift.</div><div class="location-grid" id="locationRoster"></div><div class="roster-history"><div class="sectionhead"><h2>Riwayat Pergantian Shift</h2><button type="button" class="pill roster-history-toggle" id="historyToggle" aria-expanded="false" aria-controls="rosterHistoryContent">Lihat riwayat · <span id="historyCount">0 riwayat</span></button></div><div id="rosterHistoryContent" class="roster-history-content" hidden><div id="rosterHistoryList" class="tablewrap"></div></div></div></section>
   </section>
   <section class="meeting-slide" data-slide="2" aria-label="Slide 3: Baja perlu diproses">
    <div class="meeting-slide-heading"><span>SLIDE 3 / 3</span><h2>BAJA PERLU DIPROSES</h2><p>Data mengikuti menu Baja Perlu Diproses secara otomatis.</p></div>
@@ -535,7 +535,7 @@ const IND=[
  {name:'Ekspor',target:75,standard:'>75',unit:'Batang'},
  {name:'Billet Balok',target:280,standard:'>280',unit:'Batang'}
 ];
-const shifts=['A','B','C'];let activeRoster=null,preparedRosters={},rosterHistory=[];let db,boardData={},boardMeta={days:[10,11,12,13,14,15,16],months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4','M5']},employees=[],manual=[],folderHandle=null,scanTimer=null,charts={};
+const shifts=['A','B','C'];let activeRoster=null,preparedRosters={},rosterHistory=[],shiftRotationPlan=null;let db,boardData={},boardMeta={days:[10,11,12,13,14,15,16],months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4','M5']},employees=[],manual=[],folderHandle=null,scanTimer=null,charts={};
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
 $('mDate').value=today();
@@ -544,7 +544,7 @@ function store(name,mode='readonly'){return db.transaction(name,mode).objectStor
 function req(q){return new Promise((res,rej)=>{q.onsuccess=()=>{if(q.transaction?.mode==='readwrite'&&!window.__t1ApplyingCloud)window.__t1CloudNotify?.();res(q.result)};q.onerror=()=>rej(q.error)})}
 async function saveKV(key,value){await req(store('kv','readwrite').put({key,value}))}
 async function getKV(key){return (await req(store('kv').get(key)))?.value}
-async function loadDB(){db=await openDB();employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;renderAll();renderBaja();renderBajaMeeting()}
+async function loadDB(){db=await openDB();employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];shiftRotationPlan=await getKV('shiftRotationPlan')||null;bajaTracking=await getKV('bajaTracking')||bajaTracking;renderAll();renderBaja();renderBajaMeeting()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function norm(v){return String(v??'').toLowerCase().replace(/\s+/g,' ').trim()}
 function pct(v){if(v==null||v==='')return '—';let n=Number(v);return (Math.abs(n)<=1?n*100:n).toFixed(2)+'%'}
@@ -955,7 +955,8 @@ function renderMeeting(){
  const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: kolom Bulan ini • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
  renderMeetingPeriodPieSet('weeklyMeetingPieCards',(i,sh)=>meetingWeekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[meetingWeekIndex],'meetWeek');
  renderMeetingPeriodPieSet('monthlyMeetingPieCards',(i,sh)=>boardData[i+'-'+sh]?.month??null,'meetMonth');
- const rosterSource=employees;
+ renderRotationPlanStatus();
+ const rosterSource=activeRoster?.rotation===true&&activeRoster?.employees?.length?activeRoster.employees:employees;
  const rosterShifts=['A','B','C','R'];
  $('activeRosterLabel').textContent='Data karyawan terbaru • diperbarui otomatis';
  $('rosterUpdatedAt').textContent='Mengikuti data master karyawan. Perubahan lokasi dan shift dari Admin akan langsung ditampilkan setelah tersimpan dan tersinkron.';
@@ -982,6 +983,37 @@ $('historyToggle').onclick=()=>{const content=$('rosterHistoryContent'),button=$
 $('prepareShift').onchange=renderMeeting;
 $('prepareRoster').onclick=async()=>{const sh=$('prepareShift').value,list=employees.filter(e=>e.shift===sh);if(!list.length){alert('Belum ada karyawan pada Shift '+sh+'. Perbarui Data Karyawan terlebih dahulu.');return;}preparedRosters[sh]={shift:sh,employees:cloneRosterEmployees(list),preparedAt:new Date().toISOString()};await saveKV('preparedRosters',preparedRosters);renderMeeting();alert('Persiapan Shift '+sh+' tersimpan. Tampilan shift aktif belum berubah.');};
 $('activateRoster').onclick=async()=>{const sh=$('prepareShift').value,prepared=preparedRosters[sh];if(!prepared||!prepared.employees.length){alert('Simpan persiapan Shift '+sh+' terlebih dahulu sebelum mengaktifkan.');return;}if(!confirm('Aktifkan Shift '+sh+' sekarang? Tampilan rapat akan berubah dan shift aktif sebelumnya disimpan ke riwayat.'))return;if(activeRoster){rosterHistory.push({changedAt:new Date().toISOString(),fromShift:activeRoster.shift||'',toShift:sh,employees:cloneRosterEmployees(activeRoster.employees||[])});await saveKV('rosterHistory',rosterHistory);}activeRoster={shift:sh,employees:cloneRosterEmployees(prepared.employees),activatedAt:new Date().toISOString()};await saveKV('activeRoster',activeRoster);renderMeeting();alert('Shift '+sh+' sekarang aktif. Riwayat shift sebelumnya telah disimpan.');};
+
+function nextShiftCode(code){return code==='A'?'B':code==='B'?'C':code==='C'?'A':code;}
+function formatRotationDate(value){return value?new Date(value).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'—';}
+function renderRotationPlanStatus(){
+ const el=$('rotationPlanStatus');if(!el)return;
+ if(!shiftRotationPlan){el.textContent='Belum ada jadwal rotasi 8 jam.';return;}
+ el.textContent='Rotasi A → B → C → A disiapkan untuk '+shiftRotationPlan.employees.length+' karyawan. Mulai berlaku: '+formatRotationDate(shiftRotationPlan.effectiveAt)+'. Jadwal ini disiapkan lebih awal untuk briefing.';
+}
+async function activateDueRotation(){
+ if(!shiftRotationPlan||Date.now()<new Date(shiftRotationPlan.effectiveAt).getTime())return false;
+ const plan=shiftRotationPlan;
+ if(activeRoster?.employees?.length)rosterHistory.push({changedAt:new Date().toISOString(),fromShift:activeRoster.shift||'Rotasi sebelumnya',toShift:'Rotasi 8 jam',employees:cloneRosterEmployees(activeRoster.employees)});
+ activeRoster={shift:'Rotasi 8 jam',employees:cloneRosterEmployees(plan.employees),activatedAt:new Date().toISOString(),rotation:true};
+ shiftRotationPlan=null;
+ await saveKV('activeRoster',activeRoster);await saveKV('rosterHistory',rosterHistory);await saveKV('shiftRotationPlan',null);
+ renderMeeting();
+ return true;
+}
+$('prepareRotation8h').onclick=async()=>{
+ const field=$('rotationEffectiveAt'),value=field?.value;
+ if(!value){alert('Tentukan tanggal dan jam mulai rotasi terlebih dahulu agar jadwal briefing tepat.');return;}
+ const effectiveAt=new Date(value).toISOString();
+ if(new Date(effectiveAt).getTime()<=Date.now()){alert('Waktu mulai rotasi harus lebih awal dari waktu sekarang? Pilih waktu yang akan datang.');return;}
+ if(!employees.length){alert('Data karyawan belum tersedia.');return;}
+ const rotated=employees.map(e=>({...e,shift:nextShiftCode(String(e.shift||'').toUpperCase())}));
+ shiftRotationPlan={effectiveAt,employees:cloneRosterEmployees(rotated),createdAt:new Date().toISOString(),cycle:'A-B-C-A',hoursPerShift:8};
+ await saveKV('shiftRotationPlan',shiftRotationPlan);
+ renderRotationPlanStatus();
+ alert('Jadwal rotasi 8 jam berhasil disiapkan. Penempatan aktif belum berubah; rotasi akan berlaku pada waktu yang ditentukan.');
+};
+setInterval(()=>{activateDueRotation().catch(err=>console.error('Aktivasi rotasi shift gagal',err));},15000);
 let meetingSlideIndex=0;
 function showMeetingSlide(index){
  const slides=[...document.querySelectorAll('#meeting .meeting-slide')];
@@ -1064,60 +1096,9 @@ const $=id=>document.getElementById(id);let currentUser=null,currentRole=null,ad
 function status(message,isError=false){$('cloudStatus').textContent=message;$('cloudStatus').style.color=isError?'#b93838':'#23445f'}
 function setSignedIn(user){currentUser=user||null;$('provisionEmployeeAccounts').hidden=!(user&&currentRole==='admin');$('passwordChangeBox').hidden=true;document.body.classList.toggle('public-view',!user);document.body.classList.toggle('employee-view',!!user&&currentRole==='employee');$('authGate').hidden=!!user;$('appShell').hidden=false;$('cloudBar').hidden=!user;$('publicBar').hidden=!!user;$('roleNotice').hidden=!(user&&currentRole==='employee');if(user)$('publicBajaSummary').hidden=true}
 function paths(){const root=`dashboardT1/${adminUid}`;return {root,meta:doc(firestore,root,'meta','main'),kv:collection(firestore,root,'kv'),employees:collection(firestore,root,'employees'),manual:collection(firestore,root,'manual')}}
-async function commitInChunks(ops){
- const MAX_BATCH_BYTES=5*1024*1024;
- let batch=writeBatch(firestore),batchBytes=0,batchCount=0;
- for(const entry of ops){
-  const bytes=entry.bytes||1024;
-  if(batchCount&&(batchCount>=350||batchBytes+bytes>MAX_BATCH_BYTES)){
-   await batch.commit();batch=writeBatch(firestore);batchBytes=0;batchCount=0;
-  }
-  entry.apply(batch);batchBytes+=bytes;batchCount++;
- }
- if(batchCount)await batch.commit();
-}
-async function compressEmployeePhoto(dataUrl){
- if(!dataUrl||typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))return dataUrl;
- if(dataUrl.length<180000)return dataUrl;
- try{
-  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=dataUrl});
-  const maxSide=480,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  let result=canvas.toDataURL('image/jpeg',.62);
-  if(result.length>850000)result=canvas.toDataURL('image/jpeg',.42);
-  return result;
- }catch(error){console.warn('Foto karyawan gagal dikompres; data asli dipertahankan.',error);return dataUrl}
-}
+async function commitInChunks(ops){for(let i=0;i<ops.length;i+=450){const batch=writeBatch(firestore);ops.slice(i,i+450).forEach(op=>op(batch));await batch.commit()}}
 async function publishPublicSnapshot(){if(!currentUser||currentRole!=='admin')return;const safe=await window.__T1.exportPublicSnapshot();await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(async ({setDoc})=>{await setDoc(doc(firestore,'publicDashboard','current'),{...safe,publishedAt:serverTimestamp(),publisherUid:ADMIN_UID});});}
-async function pushCloud(){
- if(!currentUser||currentRole!=='admin'||syncBusy)return;
- syncBusy=true;
- try{
-  await window.__T1_READY;
-  const snap=await window.__T1.exportSnapshot(),p=paths();
-  // Compress large employee photos before sending them to Firestore.
-  snap.employees=await Promise.all((snap.employees||[]).map(async employee=>({...employee,photo:await compressEmployeePhoto(employee.photo)})));
-  const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);
-  const ops=[];
-  const add=(apply,value)=>ops.push({apply,bytes:new Blob([JSON.stringify(value??null)]).size+256});
-  const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));
-  for(const d of oldKv.docs)if(!kvIds.has(d.id))add(b=>b.delete(d.ref),{delete:d.id});
-  for(const d of oldEmp.docs)if(!empIds.has(d.id))add(b=>b.delete(d.ref),{delete:d.id});
-  for(const d of oldManual.docs)if(!manualIds.has(d.id))add(b=>b.delete(d.ref),{delete:d.id});
-  for(const item of snap.kv)add(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}),item);
-  for(const item of snap.employees)add(b=>b.set(doc(p.employees,String(item.id)),item),item);
-  for(const item of snap.manual)add(b=>b.set(doc(p.manual,String(item.id)),item),item);
-  add(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}),{meta:true});
-  await commitInChunks(ops);
-  await publishPublicSnapshot();
-  localPending=false;
-  status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));
- }catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}
- finally{syncBusy=false}
-}
+async function pushCloud(){if(!currentUser||currentRole!=='admin'||syncBusy)return;syncBusy=true;try{await window.__T1_READY;const snap=await window.__T1.exportSnapshot(),p=paths();const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const ops=[];const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const item of snap.kv)ops.push(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}));for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));await commitInChunks(ops);await publishPublicSnapshot();localPending=false;status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));}catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}finally{syncBusy=false}}
 async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){if(currentRole==='admin'){await pushCloud();return}throw new Error('Database Admin belum memiliki data. Minta Admin melakukan sinkronisasi.')}status('Mengambil data terbaru dari database Admin…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data terbaru berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
 function schedulePush(){if(!currentUser||currentRole!=='admin'||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
 window.__t1CloudNotify=schedulePush;
