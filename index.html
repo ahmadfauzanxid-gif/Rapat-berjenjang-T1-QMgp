@@ -284,6 +284,32 @@ body.employee-view .admin-only{display:none!important}
 .dashboard-summary-collapsible>summary small{font-weight:500;color:var(--muted,#64748b);font-size:12px}
 .dashboard-summary-collapsible[open]>summary{border-bottom:1px solid var(--line,#dbe3ef)}
 .dashboard-summary-collapsible>.cards,.dashboard-summary-collapsible>#publicBajaSummary{margin:14px}
+
+/* Presentasi Dashboard: slide penuh terpisah, tanpa berpindah ke Mode Rapat */
+#dashboard.dashboard-presentation{position:fixed!important;inset:0!important;z-index:99990!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:14px 22px!important;overflow:hidden!important;background:linear-gradient(135deg,#eaf2f8,#f7fafc 55%,#e5f2ef)!important;display:flex!important;flex-direction:column!important}
+#dashboard.dashboard-presentation>.panel:first-child,#dashboard.dashboard-presentation>.dashboard-summary-collapsible,#dashboard.dashboard-presentation>.dashboard-board-details{display:none!important}
+#dashboard.dashboard-presentation .dashboard-slide-deck{flex:1 1 auto;min-height:0;display:flex;overflow:hidden}
+#dashboard .dashboard-slide{display:none!important;width:100%;min-height:0;overflow:auto}
+#dashboard .dashboard-slide.active{display:flex!important;flex-direction:column}
+#dashboard .dashboard-slide-heading{flex:0 0 auto;padding:4px 6px 12px}
+#dashboard .dashboard-slide-heading span{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#087f88}
+#dashboard .dashboard-slide-heading h2{font-size:clamp(22px,2.5vw,36px);margin:5px 0;color:var(--navy)}
+#dashboard .dashboard-slide-heading p{margin:0;color:var(--muted)}
+#dashboard .dashboard-slide>.panel{flex:1 1 auto;min-height:0;overflow:auto;margin:0 0 8px}
+#dashboard .dashboard-slide-controls{display:none}
+#dashboard.dashboard-presentation .dashboard-slide-controls{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:12px;padding:10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px}
+#dashboardSlideCount{font-weight:800;color:var(--navy);min-width:100px;text-align:center}
+#dashboard.dashboard-presentation .dashboard-slide .tablewrap{max-height:calc(100dvh - 260px)}
+#dashboard.dashboard-presentation .dashboard-slide .shift-pies{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dashboard.dashboard-presentation .dashboard-slide .location-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:800px){
+ #dashboard.dashboard-presentation{padding:8px!important}
+ #dashboard.dashboard-presentation .dashboard-slide .shift-pies{grid-template-columns:1fr}
+ #dashboard.dashboard-presentation .dashboard-slide .location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard.dashboard-presentation .dashboard-slide-controls{gap:6px;padding:7px;flex-wrap:wrap}
+ #dashboard.dashboard-presentation .dashboard-slide-controls .btn{font-size:11px;padding:8px}
+}
+
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div>
@@ -351,15 +377,24 @@ body.employee-view .admin-only{display:none!important}
   </div>
  </section>
  </details>
- <section class="panel">
+ <div class="dashboard-slide-deck" id="dashboardSlideDeck">
+  <section class="dashboard-slide active" data-dashboard-slide="0">
+   <div class="dashboard-slide-heading"><span>SLIDE 1 / 3</span><h2>GRAFIK PENCAPAIAN SHIFT</h2><p>Ringkasan pencapaian indikator Shift A, B, dan C.</p></div>
+<section class="panel">
   <div class="sectionhead"><div><h2>Grafik Lingkaran Pencapaian per Shift</h2><span class="note">Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.</span></div></div>
   <div class="shift-pies" id="shiftPieCards"></div>
  </section>
- <section class="panel dashboard-roster-panel">
+   </section>
+  <section class="dashboard-slide" data-dashboard-slide="1">
+   <div class="dashboard-slide-heading"><span>SLIDE 2 / 3</span><h2>PENEMPATAN KARYAWAN</h2><p>Daftar personel berdasarkan lokasi tugas terbaru.</p></div>
+<section class="panel dashboard-roster-panel">
   <div class="sectionhead"><div><h2>Penempatan Karyawan per Lokasi</h2><span class="note">Mengikuti data karyawan terbaru yang disimpan Admin.</span></div><span class="pill">Otomatis</span></div>
   <div class="location-grid" id="dashboardLocationRoster"></div>
  </section>
- <section class="panel dashboard-baja-panel">
+   </section>
+  <section class="dashboard-slide" data-dashboard-slide="2">
+   <div class="dashboard-slide-heading"><span>SLIDE 3 / 3</span><h2>BAJA PERLU DIPROSES</h2><p>Ringkasan dan rincian hasil pemeriksaan baja.</p></div>
+<section class="panel dashboard-baja-panel">
   <div class="sectionhead"><div><h2>Baja Perlu Diproses</h2><span class="note">Daftar mengikuti data pemeriksaan baja terbaru.</span></div><span class="pill" id="dashboardBajaSource">Sumber data belum dimuat</span></div>
   <div class="cards" style="margin-bottom:14px">
    <div class="card"><div class="k">Total Perlu Diproses</div><div class="v" id="dashboardBajaTotal">0</div></div>
@@ -368,6 +403,14 @@ body.employee-view .admin-only{display:none!important}
   </div>
   <div class="tablewrap" id="dashboardBajaTable"></div>
  </section>
+   </section>
+ </div>
+ <div class="dashboard-slide-controls" id="dashboardSlideControls">
+  <button type="button" class="btn secondary" id="dashboardSlidePrev" disabled>‹ Sebelumnya</button>
+  <span id="dashboardSlideCount">Slide 1 dari 3</span>
+  <button type="button" class="btn" id="dashboardSlideNext">Berikutnya ›</button>
+  <button type="button" class="btn danger" id="dashboardSlideExit">Keluar Presentasi</button>
+ </div>
  <details class="panel dashboard-board-details">
   <summary><span><b>Tabel Papan Pelaporan T1</b><small>Ketuk untuk melihat tabel lengkap</small></span><span class="pill" id="updatedAt">Belum diperbarui</span></summary>
   <div class="note" style="margin:10px 0">Format mengikuti gambar acuan. Nilai manual dapat diedit melalui menu Input Manual.</div>
@@ -915,9 +958,42 @@ $('meetingPrev').onclick=()=>showMeetingSlide(meetingSlideIndex-1);
 $('meetingNext').onclick=()=>showMeetingSlide(meetingSlideIndex+1);
 $('meetingFullscreen').onclick=async()=>{const el=$('meeting');try{if(!document.fullscreenElement){showMeetingSlide(0);await el.requestFullscreen();el.classList.add('fullscreen-mode')}else await document.exitFullscreen()}catch(e){el.classList.toggle('fullscreen-mode');showMeetingSlide(0)}};
 $('meetingExit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();$('meeting').classList.remove('fullscreen-mode');document.querySelector('nav button[data-page="dashboard"]').click()};
-$('dashboardPresentBtn').onclick=async()=>{document.querySelector('nav button[data-page="meeting"]').click();showMeetingSlide(0);const el=$('meeting');try{if(!document.fullscreenElement){await el.requestFullscreen();el.classList.add('fullscreen-mode')}}catch(e){el.classList.add('fullscreen-mode')} };
-document.addEventListener('keydown',e=>{if(!$('meeting')?.classList.contains('fullscreen-mode'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();showMeetingSlide(meetingSlideIndex+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showMeetingSlide(meetingSlideIndex-1)}else if(e.key==='Escape'&&!document.fullscreenElement){$('meeting').classList.remove('fullscreen-mode')}});
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){$('meeting')?.classList.remove('fullscreen-mode');document.querySelectorAll('#meeting .meeting-slide').forEach(x=>x.style.display='')}});
+let dashboardSlideIndex=0;
+function showDashboardSlide(index){
+ const slides=[...document.querySelectorAll('#dashboard .dashboard-slide')];
+ dashboardSlideIndex=Math.max(0,Math.min(slides.length-1,index));
+ slides.forEach((slide,i)=>slide.classList.toggle('active',i===dashboardSlideIndex));
+ $('dashboardSlideCount').textContent='Slide '+(dashboardSlideIndex+1)+' dari '+slides.length;
+ $('dashboardSlidePrev').disabled=dashboardSlideIndex===0;
+ $('dashboardSlideNext').disabled=dashboardSlideIndex===slides.length-1;
+}
+function closeDashboardPresentation(){
+ const el=$('dashboard');el.classList.remove('dashboard-presentation');
+ if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});
+}
+$('dashboardSlidePrev').onclick=()=>showDashboardSlide(dashboardSlideIndex-1);
+$('dashboardSlideNext').onclick=()=>showDashboardSlide(dashboardSlideIndex+1);
+$('dashboardSlideExit').onclick=closeDashboardPresentation;
+$('dashboardPresentBtn').onclick=async()=>{
+ const el=$('dashboard');showDashboardSlide(0);el.classList.add('dashboard-presentation');
+ try{if(!document.fullscreenElement)await el.requestFullscreen()}catch(e){/* CSS fullscreen fallback remains active */}
+};
+document.addEventListener('keydown',e=>{
+ if($('dashboard')?.classList.contains('dashboard-presentation')){
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();showDashboardSlide(dashboardSlideIndex+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showDashboardSlide(dashboardSlideIndex-1)}
+  else if(e.key==='Escape'&&!document.fullscreenElement)closeDashboardPresentation();
+  return;
+ }
+ if(!$('meeting')?.classList.contains('fullscreen-mode'))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();showMeetingSlide(meetingSlideIndex+1)}
+ else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showMeetingSlide(meetingSlideIndex-1)}
+ else if(e.key==='Escape'&&!document.fullscreenElement){$('meeting').classList.remove('fullscreen-mode')}
+});
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement){$('dashboard')?.classList.remove('dashboard-presentation');$('meeting')?.classList.remove('fullscreen-mode');document.querySelectorAll('#meeting .meeting-slide').forEach(x=>x.style.display='')}
+});
+showDashboardSlide(0);
 showMeetingSlide(0);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active');if(b.dataset.page==='meeting')renderMeeting();if(b.dataset.page==='baja')renderBaja()});
 window.__T1={
