@@ -1031,7 +1031,16 @@ window.__T1={
    const savedFolderHandle=await getKV('folderHandle');
    await replace('kv',(snapshot.kv||[]).filter(x=>x.key!=='folderHandle'));
    if(savedFolderHandle)await req(store('kv','readwrite').put({key:'folderHandle',value:savedFolderHandle}));
-   await replace('employees',snapshot.employees||[]);
+   // Preserve employee records already imported on this device.
+   // Merge cloud records by ID Card instead of clearing the local employee store.
+   const localEmployees=await req(store('employees').getAll());
+   const mergedEmployees=new Map();
+   [...localEmployees,...(snapshot.employees||[])].forEach(item=>{
+    const card=String(item.card||'').trim();
+    const key=card||String(item.id);
+    mergedEmployees.set(key,{...(mergedEmployees.get(key)||{}),...item});
+   });
+   await replace('employees',[...mergedEmployees.values()]);
    await replace('manual',snapshot.manual||[]);
    employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());
    boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;
@@ -1055,9 +1064,60 @@ const $=id=>document.getElementById(id);let currentUser=null,currentRole=null,ad
 function status(message,isError=false){$('cloudStatus').textContent=message;$('cloudStatus').style.color=isError?'#b93838':'#23445f'}
 function setSignedIn(user){currentUser=user||null;$('provisionEmployeeAccounts').hidden=!(user&&currentRole==='admin');$('passwordChangeBox').hidden=true;document.body.classList.toggle('public-view',!user);document.body.classList.toggle('employee-view',!!user&&currentRole==='employee');$('authGate').hidden=!!user;$('appShell').hidden=false;$('cloudBar').hidden=!user;$('publicBar').hidden=!!user;$('roleNotice').hidden=!(user&&currentRole==='employee');if(user)$('publicBajaSummary').hidden=true}
 function paths(){const root=`dashboardT1/${adminUid}`;return {root,meta:doc(firestore,root,'meta','main'),kv:collection(firestore,root,'kv'),employees:collection(firestore,root,'employees'),manual:collection(firestore,root,'manual')}}
-async function commitInChunks(ops){for(let i=0;i<ops.length;i+=450){const batch=writeBatch(firestore);ops.slice(i,i+450).forEach(op=>op(batch));await batch.commit()}}
+async function commitInChunks(ops){
+ const MAX_BATCH_BYTES=5*1024*1024;
+ let batch=writeBatch(firestore),batchBytes=0,batchCount=0;
+ for(const entry of ops){
+  const bytes=entry.bytes||1024;
+  if(batchCount&&(batchCount>=350||batchBytes+bytes>MAX_BATCH_BYTES)){
+   await batch.commit();batch=writeBatch(firestore);batchBytes=0;batchCount=0;
+  }
+  entry.apply(batch);batchBytes+=bytes;batchCount++;
+ }
+ if(batchCount)await batch.commit();
+}
+async function compressEmployeePhoto(dataUrl){
+ if(!dataUrl||typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))return dataUrl;
+ if(dataUrl.length<180000)return dataUrl;
+ try{
+  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=dataUrl});
+  const maxSide=480,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  let result=canvas.toDataURL('image/jpeg',.62);
+  if(result.length>850000)result=canvas.toDataURL('image/jpeg',.42);
+  return result;
+ }catch(error){console.warn('Foto karyawan gagal dikompres; data asli dipertahankan.',error);return dataUrl}
+}
 async function publishPublicSnapshot(){if(!currentUser||currentRole!=='admin')return;const safe=await window.__T1.exportPublicSnapshot();await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(async ({setDoc})=>{await setDoc(doc(firestore,'publicDashboard','current'),{...safe,publishedAt:serverTimestamp(),publisherUid:ADMIN_UID});});}
-async function pushCloud(){if(!currentUser||currentRole!=='admin'||syncBusy)return;syncBusy=true;try{await window.__T1_READY;const snap=await window.__T1.exportSnapshot(),p=paths();const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const ops=[];const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const item of snap.kv)ops.push(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}));for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));await commitInChunks(ops);await publishPublicSnapshot();localPending=false;status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));}catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}finally{syncBusy=false}}
+async function pushCloud(){
+ if(!currentUser||currentRole!=='admin'||syncBusy)return;
+ syncBusy=true;
+ try{
+  await window.__T1_READY;
+  const snap=await window.__T1.exportSnapshot(),p=paths();
+  // Compress large employee photos before sending them to Firestore.
+  snap.employees=await Promise.all((snap.employees||[]).map(async employee=>({...employee,photo:await compressEmployeePhoto(employee.photo)})));
+  const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);
+  const ops=[];
+  const add=(apply,value)=>ops.push({apply,bytes:new Blob([JSON.stringify(value??null)]).size+256});
+  const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));
+  for(const d of oldKv.docs)if(!kvIds.has(d.id))add(b=>b.delete(d.ref),{delete:d.id});
+  for(const d of oldEmp.docs)if(!empIds.has(d.id))add(b=>b.delete(d.ref),{delete:d.id});
+  for(const d of oldManual.docs)if(!manualIds.has(d.id))add(b=>b.delete(d.ref),{delete:d.id});
+  for(const item of snap.kv)add(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}),item);
+  for(const item of snap.employees)add(b=>b.set(doc(p.employees,String(item.id)),item),item);
+  for(const item of snap.manual)add(b=>b.set(doc(p.manual,String(item.id)),item),item);
+  add(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}),{meta:true});
+  await commitInChunks(ops);
+  await publishPublicSnapshot();
+  localPending=false;
+  status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));
+ }catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}
+ finally{syncBusy=false}
+}
 async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){if(currentRole==='admin'){await pushCloud();return}throw new Error('Database Admin belum memiliki data. Minta Admin melakukan sinkronisasi.')}status('Mengambil data terbaru dari database Admin…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data terbaru berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
 function schedulePush(){if(!currentUser||currentRole!=='admin'||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
 window.__t1CloudNotify=schedulePush;
