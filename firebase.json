@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "source": "t1-employee-setup/functions",
+    "runtime": "nodejs22"
+  }
+}
