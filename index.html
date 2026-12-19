@@ -40,7 +40,7 @@ input[type=file]{display:none}.pick{display:inline-block;background:var(--blue);
 .location-card h3{margin:0 0 8px;color:var(--navy);font-size:17px;border-bottom:2px solid #dce7f0;padding-bottom:8px}
 .location-card h4{margin:10px 0 5px;color:var(--blue);font-size:12px}
 .person{padding:10px 0;border-bottom:1px dashed #d9e1e8;font-size:12px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}.person strong{display:block}
-.roster-control{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;margin:12px 0;background:#f5f9fc;border:1px solid var(--line);border-radius:12px}.roster-history{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.roster-history h2{font-size:15px;margin:0;color:var(--navy)}.roster-history-toggle{cursor:pointer;border:0;font:inherit}.roster-history-toggle:focus-visible{outline:3px solid #7bb8df;outline-offset:3px}.roster-history-content[hidden]{display:none}
+.roster-control .toolbar,.roster-control #preparedStatus{display:none!important}.roster-control{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;margin:12px 0;background:#f5f9fc;border:1px solid var(--line);border-radius:12px}.roster-history{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.roster-history h2{font-size:15px;margin:0;color:var(--navy)}.roster-history-toggle{cursor:pointer;border:0;font:inherit}.roster-history-toggle:focus-visible{outline:3px solid #7bb8df;outline-offset:3px}.roster-history-content[hidden]{display:none}
 .roster-photo{width:88px;height:104px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#e9eef4;flex:0 0 auto}
 .manual-employee-preview{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#f8fafc}
 .manual-employee-preview img{width:76px;height:88px;object-fit:cover;border-radius:8px;background:#e9eef4}
@@ -187,7 +187,7 @@ td,th{border-color:#dce5ed!important}
 #meeting.fullscreen-mode .meeting-roster-section .meeting-section-heading{margin-bottom:8px}
 #meeting.fullscreen-mode .meeting-roster-section .meeting-section-heading h2{font-size:clamp(17px,1.7vw,24px);margin:2px 0 3px}
 #meeting.fullscreen-mode .meeting-roster-section .meeting-section-heading p{font-size:11px}
-#meeting.fullscreen-mode .roster-control{padding:7px 10px;margin:7px 0;background:linear-gradient(90deg,#e7f2fb,#e5f5f0);border-color:#c9dfe6;border-radius:10px;gap:7px}
+#meeting.fullscreen-mode .roster-control .toolbar,.roster-control #preparedStatus{display:none!important}.roster-control{padding:7px 10px;margin:7px 0;background:linear-gradient(90deg,#e7f2fb,#e5f5f0);border-color:#c9dfe6;border-radius:10px;gap:7px}
 #meeting.fullscreen-mode .roster-control .btn{padding:7px 10px;font-size:11px}
 #meeting.fullscreen-mode #preparedStatus{font-size:10px;margin:4px 0 7px}
 #meeting.fullscreen-mode .location-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch}
@@ -246,6 +246,18 @@ body.employee-view .admin-only{display:none!important}
 #roleNotice{padding:9px 14px;background:#fff8e7;border-bottom:1px solid #ead8a6;color:#765313;font-size:12px}
 #passwordChangeBox{margin-top:12px;padding:12px;border:1px solid #d7e0e9;border-radius:10px;background:#f7fafc}
 #passwordChangeBox input{margin:5px 0;width:100%}
+
+.dashboard-board-details{padding:0;overflow:hidden}
+.dashboard-board-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;cursor:pointer;user-select:none}
+.dashboard-board-details>summary::-webkit-details-marker{display:none}
+.dashboard-board-details>summary:after{content:'＋';font-size:20px;font-weight:800;color:var(--navy)}
+.dashboard-board-details[open]>summary:after{content:'−'}
+.dashboard-board-details>summary span:first-child{display:flex;flex-direction:column;gap:3px}
+.dashboard-board-details>summary small{font-size:12px;color:var(--muted);font-weight:400}
+.dashboard-board-details>.tablewrap{padding:0 14px 14px}
+.dashboard-roster-panel .location-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.dashboard-roster-panel .location-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.dashboard-roster-panel .location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div>
@@ -310,13 +322,27 @@ body.employee-view .admin-only{display:none!important}
   </div>
  </section>
  <section class="panel">
-  <div class="sectionhead"><div><h2>Grafik Lingkaran Pencapaian per Shift</h2><span class="note">Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik, termasuk Ekspor dalam batang.</span></div></div>
+  <div class="sectionhead"><div><h2>Grafik Lingkaran Pencapaian per Shift</h2><span class="note">Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.</span></div></div>
   <div class="shift-pies" id="shiftPieCards"></div>
  </section>
- <section class="panel">
-  <div class="sectionhead"><div><h2>Tabel Papan Pelaporan T1</h2><span class="note">Format mengikuti gambar acuan. Nilai manual dapat diedit melalui menu Input Manual.</span></div><span class="pill" id="updatedAt">Belum diperbarui</span></div>
-  <div class="tablewrap" id="board"></div>
+ <section class="panel dashboard-roster-panel">
+  <div class="sectionhead"><div><h2>Penempatan Karyawan per Lokasi</h2><span class="note">Mengikuti data karyawan terbaru yang disimpan Admin.</span></div><span class="pill">Otomatis</span></div>
+  <div class="location-grid" id="dashboardLocationRoster"></div>
  </section>
+ <section class="panel dashboard-baja-panel">
+  <div class="sectionhead"><div><h2>Baja Perlu Diproses</h2><span class="note">Daftar mengikuti data pemeriksaan baja terbaru.</span></div><span class="pill" id="dashboardBajaSource">Sumber data belum dimuat</span></div>
+  <div class="cards" style="margin-bottom:14px">
+   <div class="card"><div class="k">Total Perlu Diproses</div><div class="v" id="dashboardBajaTotal">0</div></div>
+   <div class="card"><div class="k">Baja Lebar</div><div class="v" id="dashboardBajaLebar">0</div></div>
+   <div class="card"><div class="k">Baja Balok</div><div class="v" id="dashboardBajaBalok">0</div></div>
+  </div>
+  <div class="tablewrap" id="dashboardBajaTable"></div>
+ </section>
+ <details class="panel dashboard-board-details">
+  <summary><span><b>Tabel Papan Pelaporan T1</b><small>Ketuk untuk melihat tabel lengkap</small></span><span class="pill" id="updatedAt">Belum diperbarui</span></summary>
+  <div class="note" style="margin:10px 0">Format mengikuti gambar acuan. Nilai manual dapat diedit melalui menu Input Manual.</div>
+  <div class="tablewrap" id="board"></div>
+ </details>
  </section>
 
 <section id="employees" class="page">
@@ -801,8 +827,11 @@ function renderBajaMeeting(){
  put('meetBajaTotal',rows.length);put('meetBajaLebar',rows.filter(x=>x.kind==='BAJA LEBAR').length);put('meetBajaBalok',rows.filter(x=>x.kind==='BAJA BALOK').length);
  put('meetBajaUpdated',bajaTracking.updatedAt?fmtBajaTime(bajaTracking.updatedAt):'Data awal');
  put('meetBajaSource',bajaTracking.sourceName||'Sumber data belum dimuat');
- const cell=v=>esc(v==null||v===''?'—':v),target=$('meetingBajaTable');if(!target)return;
- target.innerHTML=rows.length?'<table style="min-width:1000px"><thead><tr><th>Jenis</th><th>Jam Inspeksi</th><th>Grup</th><th>No. Tungku</th><th>Pelanggan</th><th>Ukuran</th><th>Meter</th><th>Defect 1</th><th>Defect 2</th><th>Lokasi</th><th>Hasil Pengolahan</th><th>Keterangan</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+cell(x.kind)+'</td><td>'+cell(fmtBajaTime(x.time))+'</td><td>'+cell(x.group)+'</td><td class="name">'+cell(x.furnace)+'</td><td>'+cell(x.customer)+'</td><td>'+cell(x.size)+'</td><td>'+cell(x.meter)+'</td><td>'+cell(x.defect1)+'</td><td>'+cell(x.defect2)+'</td><td>'+cell(x.location)+'</td><td>'+cell(x.result)+'</td><td>'+cell([x.remark,x.note].filter(Boolean).join(' • '))+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Belum ada baja yang perlu diproses.</div>';
+ const cell=v=>esc(v==null||v===''?'—':v);
+ const bajaHtml=rows.length?'<table style="min-width:1000px"><thead><tr><th>Jenis</th><th>Jam Inspeksi</th><th>Grup</th><th>No. Tungku</th><th>Pelanggan</th><th>Ukuran</th><th>Meter</th><th>Defect 1</th><th>Defect 2</th><th>Lokasi</th><th>Hasil Pengolahan</th><th>Keterangan</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+cell(x.kind)+'</td><td>'+cell(fmtBajaTime(x.time))+'</td><td>'+cell(x.group)+'</td><td class="name">'+cell(x.furnace)+'</td><td>'+cell(x.customer)+'</td><td>'+cell(x.size)+'</td><td>'+cell(x.meter)+'</td><td>'+cell(x.defect1)+'</td><td>'+cell(x.defect2)+'</td><td>'+cell(x.location)+'</td><td>'+cell(x.result)+'</td><td>'+cell([x.remark,x.note].filter(Boolean).join(' • '))+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Belum ada baja yang perlu diproses.</div>';
+ const target=$('meetingBajaTable');if(target)target.innerHTML=bajaHtml;
+ const dashTarget=$('dashboardBajaTable');if(dashTarget)dashTarget.innerHTML=bajaHtml;
+ put('dashboardBajaTotal',rows.length);put('dashboardBajaLebar',rows.filter(x=>x.kind==='BAJA LEBAR').length);put('dashboardBajaBalok',rows.filter(x=>x.kind==='BAJA BALOK').length);put('dashboardBajaSource',bajaTracking.sourceName||'Sumber data belum dimuat');
 }
 function renderMeeting(){
  if(!$('meetingCharts'))return;
@@ -814,21 +843,23 @@ function renderMeeting(){
   const centerText={id:'meetCenter'+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();ctx.font='bold 22px Arial';ctx.fillStyle='#102b46';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',(a.left+a.right)/2,(a.top+a.bottom)/2);ctx.restore()}};
   meetingCharts[sh]=new Chart($('meetingPie'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
- const rosterSource=activeRoster?.employees||employees;
- const rosterShift=activeRoster?.shift||null;
- $('activeRosterLabel').textContent=rosterShift?'SHIFT '+rosterShift+' AKTIF':'Tampilan awal: seluruh data karyawan';
- $('rosterUpdatedAt').textContent=activeRoster?.activatedAt?'Diaktifkan: '+new Date(activeRoster.activatedAt).toLocaleString('id-ID'):'Belum ada shift yang diaktifkan melalui tombol pergantian.';
- const rosterHtml=WORK_LOCATIONS.map(loc=>{
-  const group=rosterSource.filter(e=>(e.location||'')===loc&&(!rosterShift||e.shift===rosterShift));
+ const rosterSource=employees;
+ const rosterShifts=['A','B','C','R'];
+ $('activeRosterLabel').textContent='Data karyawan terbaru • diperbarui otomatis';
+ $('rosterUpdatedAt').textContent='Mengikuti data master karyawan. Perubahan lokasi dan shift dari Admin akan langsung ditampilkan setelah tersimpan dan tersinkron.';
+ const rosterLocations=[...new Set([...WORK_LOCATIONS,...rosterSource.map(e=>(e.location||'').trim()).filter(Boolean)])];
+ const rosterHtml=rosterLocations.map(loc=>{
+  const group=rosterSource.filter(e=>(e.location||'').trim()===loc);
   if(!group.length)return '';
   const showShift=sh=>{const people=group.filter(e=>e.shift===sh);if(!people.length)return '';return '<div class="roster-shift"><h4>SHIFT '+sh+' <span class="pill">'+people.length+' orang</span></h4>'+people.map(e=>'<div class="person"><img class="roster-photo" src="'+esc(e.photo||employeePlaceholder())+'" alt="Foto '+esc(e.name)+'"><div><strong>'+esc(e.name)+'</strong><span>'+esc(e.role||'Jabatan belum diisi')+'<br>ID Card: '+esc(e.card)+'</span></div></div>').join('')+'</div>';};
-  const shiftsHtml=rosterShift?showShift(rosterShift):shifts.map(showShift).join('');
+  const shiftsHtml=rosterShifts.map(showShift).join('');
   const locationTitle=loc==='PENANGGUNG JAWAB'?'PENANGGUNG JAWAB':'Lokasi '+loc;
   return '<div class="location-card"><h3>'+locationTitle+' <span class="pill">'+group.length+' orang</span></h3>'+shiftsHtml+'</div>';
  }).join('');
  $('locationRoster').innerHTML=rosterHtml||'<div class="roster-empty">Belum ada karyawan yang dijadwalkan bertugas.</div>';
- const sh=$('prepareShift').value,prepared=preparedRosters[sh];
- $('preparedStatus').textContent=prepared?'Persiapan Shift '+sh+': '+prepared.employees.length+' karyawan • disimpan '+new Date(prepared.preparedAt).toLocaleString('id-ID'):'Belum ada persiapan untuk Shift '+sh+'.';
+ const dashRoster=$('dashboardLocationRoster');if(dashRoster)dashRoster.innerHTML=rosterHtml||'<div class="roster-empty">Belum ada karyawan yang dijadwalkan bertugas.</div>';
+ const sh=$('prepareShift')?.value||'A',prepared=preparedRosters[sh];
+ if($('preparedStatus'))$('preparedStatus').textContent='Roster otomatis aktif: data mengikuti master karyawan terbaru.';
  $('historyCount').textContent=rosterHistory.length+' riwayat';
  $('rosterHistoryList').innerHTML=rosterHistory.length?'<table style="min-width:800px"><thead><tr><th>Tanggal & Jam Pergantian</th><th>Shift Sebelumnya</th><th>Shift Berikutnya</th><th>Jumlah Karyawan</th><th>Rincian Lokasi & Personel</th></tr></thead><tbody>'+rosterHistory.slice().reverse().map(h=>'<tr><td>'+esc(new Date(h.changedAt).toLocaleString('id-ID'))+'</td><td>'+esc(h.fromShift||'—')+'</td><td>'+esc(h.toShift)+'</td><td>'+h.employees.length+'</td><td class="name">'+h.employees.map(e=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><img src="'+esc(e.photo||employeePlaceholder())+'" style="width:34px;height:40px;object-fit:cover;border-radius:5px"><span><b>'+esc(e.name)+'</b> • '+esc(e.card)+'<br>'+esc(e.role||'—')+' • '+esc(e.location||'Tanpa lokasi')+'</span></div>').join('')+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Belum ada riwayat pergantian shift.</div>';
  renderBajaMeeting();
