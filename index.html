@@ -290,6 +290,16 @@ body.employee-view .admin-only{display:none!important}
 .dashboard-summary-collapsible>summary small{font-weight:500;color:var(--muted,#64748b);font-size:12px}
 .dashboard-summary-collapsible[open]>summary{border-bottom:1px solid var(--line,#dbe3ef)}
 .dashboard-summary-collapsible>.cards,.dashboard-summary-collapsible>#publicBajaSummary{margin:14px}
+
+/* Grafik presentasi: animasi masuk dan aksen visual */
+.shift-pie-card,.meeting-chart{transition:transform .35s ease,box-shadow .35s ease;transform-origin:center}
+.shift-pie-card:hover,.meeting-chart:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(16,43,70,.13)!important}
+.shift-pie-card canvas,.meeting-chart canvas{filter:drop-shadow(0 5px 8px rgba(23,105,170,.10))}
+.header-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.language-toggle{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 13px;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.shift-pie-card,.meeting-chart{transition:none!important}}
+
+
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><div class="toolbar"><button class="btn dark" id="publicDashboardPresentBtn" type="button">⛶ Presentasi Layar Penuh</button><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div></div>
@@ -319,7 +329,7 @@ body.employee-view .admin-only{display:none!important}
    <h1>PAPAN PELAPORAN EVALUASI RAPAT T1</h1>
    <p>Dashboard monitoring • Shift A / B / C • Pembaruan Excel lokal • Data karyawan</p>
   </div>
-  <div class="header-chip"><span class="live-dot"></span> SISTEM MONITORING</div>
+  <div class="header-tools"><button type="button" class="language-toggle" id="languageToggle" aria-label="Ganti bahasa">中文 / ID</button><div class="header-chip"><span class="live-dot"></span> SISTEM MONITORING</div></div>
  </div>
 </header>
 <div id="cloudBar" hidden><span id="cloudStatus">Firebase terhubung</span><div class="toolbar"><button class="btn secondary" id="syncCloudNow" type="button">Sinkronkan sekarang</button><button class="btn dark" id="logoutButton" type="button">Keluar</button></div></div>
@@ -360,6 +370,13 @@ body.employee-view .admin-only{display:none!important}
  <section class="panel">
   <div class="sectionhead"><div><h2>Grafik Lingkaran Pencapaian per Shift</h2><span class="note">Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.</span></div></div>
   <div class="shift-pies" id="shiftPieCards"></div>
+ </section>
+ <section class="panel" id="periodPiePanel">
+  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan otomatis memakai minggu terakhir yang memiliki data (M1–M5). Grafik bulanan hanya memakai data bulan ini.</span></div></div>
+  <div class="sectionhead"><div><h3 id="weeklyChartTitle">Pencapaian Mingguan</h3><span class="note" id="weeklyChartPeriod">Minggu terbaru yang tersedia</span></div></div>
+  <div class="shift-pies" id="weeklyPieCards"></div>
+  <div class="sectionhead" style="margin-top:18px"><div><h3>Pencapaian Bulanan</h3><span class="note" id="monthlyChartPeriod">Bulan berjalan</span></div></div>
+  <div class="shift-pies" id="monthlyPieCards"></div>
  </section>
  <section class="panel dashboard-roster-panel">
   <div class="sectionhead"><div><h2>Penempatan Karyawan per Lokasi</h2><span class="note">Mengikuti data karyawan terbaru yang disimpan Admin.</span></div><span class="pill">Otomatis</span></div>
@@ -437,6 +454,8 @@ body.employee-view .admin-only{display:none!important}
   <section class="meeting-slide active" data-slide="0" aria-label="Slide 1: Ringkasan dan grafik">
    <div class="meeting-slide-heading"><span>SLIDE 1 / 3</span><h2>RINGKASAN & GRAFIK KINERJA</h2><p>Indikator utama dan pencapaian Shift A, B, dan C.</p></div>
  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">KINERJA OPERASIONAL</span><h2>Grafik Lingkaran Pencapaian per Shift</h2><p>Ringkasan indikator harian untuk Shift A, B, dan C.</p></div><div class="meeting-charts" id="meetingCharts"></div></section>
+  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN MINGGUAN</span><h2 id="meetingWeeklyTitle">Grafik Mingguan</h2><p id="meetingWeeklyPeriod">Minggu terakhir yang memiliki data (M1–M5).</p></div><div class="meeting-charts" id="weeklyMeetingPieCards"></div></section>
+  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN BULANAN</span><h2>Grafik Bulanan</h2><p id="meetingMonthlyPeriod">Data bulan berjalan.</p></div><div class="meeting-charts" id="monthlyMeetingPieCards"></div></section>
 
   </section>
   <section class="meeting-slide" data-slide="1" aria-label="Slide 2: Personel bertugas">
@@ -516,7 +535,7 @@ const IND=[
  {name:'Ekspor',target:75,standard:'>75',unit:'Batang'},
  {name:'Billet Balok',target:280,standard:'>280',unit:'Batang'}
 ];
-const shifts=['A','B','C'];let activeRoster=null,preparedRosters={},rosterHistory=[];let db,boardData={},boardMeta={days:[10,11,12,13,14,15,16],months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4']},employees=[],manual=[],folderHandle=null,scanTimer=null,charts={};
+const shifts=['A','B','C'];let activeRoster=null,preparedRosters={},rosterHistory=[];let db,boardData={},boardMeta={days:[10,11,12,13,14,15,16],months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4','M5']},employees=[],manual=[],folderHandle=null,scanTimer=null,charts={};
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
 $('mDate').value=today();
@@ -531,7 +550,7 @@ function norm(v){return String(v??'').toLowerCase().replace(/\s+/g,' ').trim()}
 function pct(v){if(v==null||v==='')return '—';let n=Number(v);return (Math.abs(n)<=1?n*100:n).toFixed(2)+'%'}
 function fmt(v,ind){if(v==null||v==='')return '—';if(ind===1||ind===2||ind===3)return pct(v);return typeof v==='number'?v.toLocaleString('id-ID'):v}
 function targetMet(i,v){if(v==null||v===''||v==='OFF')return false;v=Number(v);if([1,2,3].includes(i)&&v>1)v=v/100;return i===0?v<=0:i===1?v>=1:i===2?v>=.985:i===3?v>.45:i===4?v>75:v>280}
-function blankBoard(){let o={};IND.forEach((it,i)=>shifts.forEach(s=>o[i+'-'+s]={months:[null,null,null],month:null,weeks:[null,null,null,null],days:[null,null,null,null,null,null,null],trend:'—',reason:''}));return o}
+function blankBoard(){let o={};IND.forEach((it,i)=>shifts.forEach(s=>o[i+'-'+s]={months:[null,null,null],month:null,weeks:[null,null,null,null,null],days:[null,null,null,null,null,null,null],trend:'—',reason:''}));return o}
 function setVal(i,s,field,val){boardData[i+'-'+s]??={months:[null,null,null],month:null,weeks:[],days:[],trend:'—',reason:''};boardData[i+'-'+s][field]=val}
 function workbook(file){return file.arrayBuffer().then(b=>XLSX.read(b,{type:'array',cellDates:true,bookFiles:true}))}
 
@@ -583,7 +602,7 @@ function parseT1(wb){
  let ws=wb.Sheets['T1'];if(!ws)return;
  let a=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
  // Ambil label bulan, minggu, dan tanggal langsung dari header sheet T1.
- const hdr=a[2]||[]; boardMeta={months:hdr.slice(6,10).map((v,i)=>v??['Sep','Okt','Nov','Bulan ini'][i]),weeks:hdr.slice(10,14).map((v,i)=>v??('M'+(i+1))),days:hdr.slice(14,21).map((v,i)=>v??(i+1))};
+ const hdr=a[2]||[]; boardMeta={months:hdr.slice(6,10).map((v,i)=>v??['Sep','Okt','Nov','Bulan ini'][i]),weeks:hdr.slice(10,15).map((v,i)=>v??('M'+(i+1))),days:hdr.slice(15,22).map((v,i)=>v??(i+1))};
  let currentIndicator=null;
  for(let r=3;r<a.length;r++){
    let row=a[r], name=row[1], shift=String(row[2]||'').trim();
@@ -596,10 +615,10 @@ function parseT1(wb){
    let o=boardData[i+'-'+shift]||{};
    o.months=[row[6],row[7],row[8]];
    o.month=row[9];
-   o.weeks=row.slice(10,14);
-   o.days=row.slice(14,21);
-   o.trend=row[21]??'—';
-   o.reason=row[22]??'';
+   o.weeks=row.slice(10,15);
+   o.days=row.slice(15,22);
+   o.trend=row[22]??'—';
+   o.reason=row[23]??'';
    boardData[i+'-'+shift]=o;
  }
 }
@@ -626,8 +645,8 @@ function parseProduction(wb){
  let key='3-'+s;let o=boardData[key]||{};if(o.month==null)o.month=sum;boardData[key]=o;
  }else{let key=idx+'-'+s,o=boardData[key]||{};if(o.month==null)o.month=sum;boardData[key]=o}}}}
 async function importFiles(files){if(!files.length)return;let found={attendance:false,t1:false,production:false};for(let f of files){try{let wb=await workbook(f);if(wb.SheetNames.includes('TINGKAT KEHADIRAN')||wb.SheetNames.includes('T1')){parseT1(wb);parseAttendance(wb);found.attendance=true}if(['MFD','EKSPOR','BALOK'].some(s=>wb.SheetNames.includes(s))){parseProduction(wb);found.production=true}}catch(e){console.error(e)}}await saveKV('boardData',boardData);await saveKV('boardMeta',boardMeta);$('status').textContent='Impor selesai: '+(found.attendance?'Data kehadiran/T1 terbaca. ':'')+(found.production?'Data MFD/Ekspor/Balok terbaca. ':'')+'Sumber disimpan di database lokal.';renderAll()}
-function renderBoard(){let h='<table><thead><tr><th rowspan="2">No</th><th rowspan="2">Nama Indikator</th><th rowspan="2">Shift</th><th colspan="2">Target</th><th rowspan="2">Periode Statistik</th><th colspan="3">Data Tiga Bulan Sebelumnya</th><th rowspan="2">Bulan ini</th><th colspan="4">Data Mingguan Bulan ini</th><th colspan="7">Data 7 Hari Terakhir</th><th rowspan="2">Tren</th>'+(!document.body.classList.contains('public-view')?'<th rowspan="2">Penyebab dan tindakan perbaikan</th>':'')+'</tr><tr><th>Nilai Standar</th><th>Satuan</th><th>'+esc(boardMeta.months?.[0]??'Sep')+'</th><th>'+esc(boardMeta.months?.[1]??'Okt')+'</th><th>'+esc(boardMeta.months?.[2]??'Nov')+'</th><th>'+esc(boardMeta.weeks?.[0]??'M1')+'</th><th>'+esc(boardMeta.weeks?.[1]??'M2')+'</th><th>'+esc(boardMeta.weeks?.[2]??'M3')+'</th><th>'+esc(boardMeta.weeks?.[3]??'M4')+'</th>'+(boardMeta.days||[10,11,12,13,14,15,16]).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
- IND.forEach((it,i)=>shifts.forEach((s,j)=>{let o=boardData[i+'-'+s]||{},arr=[...(o.months||[]),o.month,...(o.weeks||[]),...(o.days||[])];h+='<tr><td>'+(j===0?i+1:'')+'</td><td class="name">'+(j===0?esc(it.name):'')+'</td><td>'+s+'</td><td>'+(j===0?it.standard:'')+'</td><td>'+(j===0?it.unit:'')+'</td><td>Harian</td>'+[0,1,2].map(k=>'<td>'+fmt(arr[k],i)+'</td>').join('')+'<td>'+fmt(o.month,i)+'</td>'+[0,1,2,3].map(k=>'<td>'+fmt((o.weeks||[])[k],i)+'</td>').join('')+[0,1,2,3,4,5,6].map(k=>'<td>'+fmt((o.days||[])[k],i)+'</td>').join('')+'<td>'+esc(o.trend||'—')+'</td>'+(!document.body.classList.contains('public-view')?'<td class="name">'+esc(o.reason||'')+'</td>':'')+'</tr>'}));$('board').innerHTML=h+'</tbody></table>'}
+function renderBoard(){let h='<table><thead><tr><th rowspan="2">No</th><th rowspan="2">Nama Indikator</th><th rowspan="2">Shift</th><th colspan="2">Target</th><th rowspan="2">Periode Statistik</th><th colspan="3">Data Tiga Bulan Sebelumnya</th><th rowspan="2">Bulan ini</th><th colspan="5">Data Mingguan Bulan ini</th><th colspan="7">Data 7 Hari Terakhir</th><th rowspan="2">Tren</th>'+(!document.body.classList.contains('public-view')?'<th rowspan="2">Penyebab dan tindakan perbaikan</th>':'')+'</tr><tr><th>Nilai Standar</th><th>Satuan</th><th>'+esc(boardMeta.months?.[0]??'Sep')+'</th><th>'+esc(boardMeta.months?.[1]??'Okt')+'</th><th>'+esc(boardMeta.months?.[2]??'Nov')+'</th><th>'+esc(boardMeta.weeks?.[0]??'M1')+'</th><th>'+esc(boardMeta.weeks?.[1]??'M2')+'</th><th>'+esc(boardMeta.weeks?.[2]??'M3')+'</th><th>'+esc(boardMeta.weeks?.[3]??'M4')+'</th><th>'+esc(boardMeta.weeks?.[4]??'M5')+'</th>'+(boardMeta.days||[10,11,12,13,14,15,16]).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
+ IND.forEach((it,i)=>shifts.forEach((s,j)=>{let o=boardData[i+'-'+s]||{},arr=[...(o.months||[]),o.month,...(o.weeks||[]),...(o.days||[])];h+='<tr><td>'+(j===0?i+1:'')+'</td><td class="name">'+(j===0?esc(it.name):'')+'</td><td>'+s+'</td><td>'+(j===0?it.standard:'')+'</td><td>'+(j===0?it.unit:'')+'</td><td>Harian</td>'+[0,1,2].map(k=>'<td>'+fmt(arr[k],i)+'</td>').join('')+'<td>'+fmt(o.month,i)+'</td>'+[0,1,2,3,4].map(k=>'<td>'+fmt((o.weeks||[])[k],i)+'</td>').join('')+[0,1,2,3,4,5,6].map(k=>'<td>'+fmt((o.days||[])[k],i)+'</td>').join('')+'<td>'+esc(o.trend||'—')+'</td>'+(!document.body.classList.contains('public-view')?'<td class="name">'+esc(o.reason||'')+'</td>':'')+'</tr>'}));$('board').innerHTML=h+'</tbody></table>'}
 function hasIndicatorValue(v){
  if(v===null||v===undefined||v===''||v==='OFF'||v==='/')return false;
  if(typeof v==='number')return Number.isFinite(v);
@@ -641,15 +660,57 @@ function latestDailyValue(i,shift){
  if(!row||!Array.isArray(row.days)||!row.days.length)return null;
  return row.days[row.days.length-1];
 }
+function latestAvailableWeekIndex(){
+ // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
+ for(let w=4;w>=0;w--){
+  if(IND.some((it,i)=>shifts.some(sh=>hasIndicatorValue((boardData[i+'-'+sh]?.weeks||[])[w]))))return w;
+ }
+ return -1;
+}
+function renderPeriodPieSet(containerId,periodLabel,getValue,chartPrefix){
+ const host=$(containerId);if(!host)return;
+ host.innerHTML=shifts.map(sh=>'<div class="shift-pie-card"><h4>Shift '+sh+'</h4><canvas id="'+chartPrefix+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{const v=getValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
+ shifts.forEach(sh=>{
+  const available=IND.filter((it,i)=>hasIndicatorValue(getValue(i,sh))).length;
+  const centerText={id:'center'+chartPrefix+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();const cx=(chartArea.left+chartArea.right)/2,cy=(chartArea.top+chartArea.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 14px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
+  charts[chartPrefix+sh]=new Chart($(chartPrefix+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+ });
+}
+
+/* Putar hanya cincin grafik; teks tengah dan legenda tetap tegak */
+let t1RingRotation=0,t1RingLast=0;
+function t1AnimateDoughnutRings(ts){
+ if(ts-t1RingLast>45){
+  t1RingLast=ts;t1RingRotation=(t1RingRotation+1.35)%360;
+  [charts,meetingCharts].forEach(group=>{
+   if(!group)return;
+   Object.values(group).forEach(ch=>{
+    if(!ch||ch.config?.type!=='doughnut')return;
+    ch.options.rotation=t1RingRotation;
+    ch.update('none');
+   });
+  });
+ }
+ requestAnimationFrame(t1AnimateDoughnutRings);
+}
+if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(t1AnimateDoughnutRings);
+
 function renderCharts(){
  if(!window.Chart)return;
  Object.values(charts).forEach(c=>c.destroy());charts={};
- $('shiftPieCards').innerHTML=shifts.map(s=>'<div class="shift-pie-card"><h4>Shift '+s+'</h4><canvas id="pieShift'+s+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{let v=latestDailyValue(i,s);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
- shifts.forEach(s=>{
-   const available=IND.filter((it,i)=>hasIndicatorValue(latestDailyValue(i,s))).length;
-   const centerText={id:'centerText'+s,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();ctx.font='bold 24px Arial';ctx.fillStyle='#102b46';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2);ctx.restore()}};
-   charts['pie'+s]=new Chart($('pieShift'+s),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+ $('shiftPieCards').innerHTML=shifts.map(sh=>'<div class="shift-pie-card"><h4>Shift '+sh+'</h4><canvas id="pieShift'+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{let v=latestDailyValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
+ shifts.forEach(sh=>{
+  const available=IND.filter((it,i)=>hasIndicatorValue(latestDailyValue(i,sh))).length;
+  const centerText={id:'centerText'+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();const cx=(chartArea.left+chartArea.right)/2,cy=(chartArea.top+chartArea.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 14px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
+  charts['pie'+sh]=new Chart($('pieShift'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
+ const weekIndex=latestAvailableWeekIndex();
+ const weekName=weekIndex>=0?(boardMeta.weeks?.[weekIndex]||('M'+(weekIndex+1))):'Belum ada data mingguan';
+ const weekTitle=$('weeklyChartPeriod');if(weekTitle)weekTitle.textContent='Sumber data: '+weekName+' (minggu terakhir yang terisi)';
+ const monthName=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
+ const monthTitle=$('monthlyChartPeriod');if(monthTitle)monthTitle.textContent='Sumber data: kolom Bulan ini • '+monthName;
+ renderPeriodPieSet('weeklyPieCards','mingguan',(i,sh)=>weekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[weekIndex],'weeklyPie');
+ renderPeriodPieSet('monthlyPieCards','bulanan',(i,sh)=>boardData[i+'-'+sh]?.month??null,'monthlyPie');
 }
 function renderAll(){
  fillEmployeeCatalog();renderBoard();renderCharts();
@@ -869,6 +930,15 @@ function renderBajaMeeting(){
  const dashTarget=$('dashboardBajaTable');if(dashTarget)dashTarget.innerHTML=bajaHtml;
  put('dashboardBajaTotal',rows.length);put('dashboardBajaLebar',rows.filter(x=>x.kind==='BAJA LEBAR').length);put('dashboardBajaBalok',rows.filter(x=>x.kind==='BAJA BALOK').length);put('dashboardBajaSource',bajaTracking.sourceName||'Sumber data belum dimuat');
 }
+function renderMeetingPeriodPieSet(containerId,getValue,prefix){
+ const host=$(containerId);if(!host)return;
+ host.innerHTML=shifts.map(sh=>'<div class="meeting-chart"><h3>Shift '+sh+'</h3><canvas id="'+prefix+sh+'"></canvas></div>').join('');
+ shifts.forEach(sh=>{
+  const available=IND.filter((it,i)=>hasIndicatorValue(getValue(i,sh))).length;
+  const centerText={id:'meetPeriodCenter'+prefix+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 13px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
+  meetingCharts[prefix+sh]=new Chart($(prefix+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1,hoverOffset:10}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1600,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+ });
+}
 function renderMeeting(){
  if(!$('meetingCharts'))return;
  $('meetingDate').textContent=new Date().toLocaleDateString('id-ID',{dateStyle:'full'});
@@ -876,9 +946,15 @@ function renderMeeting(){
  $('meetingCharts').innerHTML=shifts.map(sh=>'<div class="meeting-chart"><h3>Shift '+sh+'</h3><canvas id="meetingPie'+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{const v=latestDailyValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
  shifts.forEach(sh=>{
   const available=IND.filter((it,i)=>hasIndicatorValue(latestDailyValue(i,sh))).length;
-  const centerText={id:'meetCenter'+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();ctx.font='bold 22px Arial';ctx.fillStyle='#102b46';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',(a.left+a.right)/2,(a.top+a.bottom)/2);ctx.restore()}};
-  meetingCharts[sh]=new Chart($('meetingPie'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+  const centerText={id:'meetCenter'+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 13px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
+  meetingCharts[sh]=new Chart($('meetingPie'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
+ const meetingWeekIndex=latestAvailableWeekIndex();
+ const meetingWeekName=meetingWeekIndex>=0?(boardMeta.weeks?.[meetingWeekIndex]||('M'+(meetingWeekIndex+1))):'Belum ada data mingguan';
+ const mw=$('meetingWeeklyPeriod');if(mw)mw.textContent='Sumber data: '+meetingWeekName+' • minggu terakhir terisi';
+ const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: kolom Bulan ini • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
+ renderMeetingPeriodPieSet('weeklyMeetingPieCards',(i,sh)=>meetingWeekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[meetingWeekIndex],'meetWeek');
+ renderMeetingPeriodPieSet('monthlyMeetingPieCards',(i,sh)=>boardData[i+'-'+sh]?.month??null,'meetMonth');
  const rosterSource=employees;
  const rosterShifts=['A','B','C','R'];
  $('activeRosterLabel').textContent='Data karyawan terbaru • diperbarui otomatis';
@@ -930,10 +1006,10 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 window.__T1={
  async exportPublicSnapshot(){
   const safeBoardData={};
-  Object.entries(boardData||{}).forEach(([key,o])=>{o=o||{};safeBoardData[key]={months:Array.isArray(o.months)?o.months.slice(0,3):[],month:o.month??null,weeks:Array.isArray(o.weeks)?o.weeks.slice(0,4):[],days:Array.isArray(o.days)?o.days.slice(0,7):[],trend:o.trend||'—'};});
+  Object.entries(boardData||{}).forEach(([key,o])=>{o=o||{};safeBoardData[key]={months:Array.isArray(o.months)?o.months.slice(0,3):[],month:o.month??null,weeks:Array.isArray(o.weeks)?o.weeks.slice(0,5):[],days:Array.isArray(o.days)?o.days.slice(0,7):[],trend:o.trend||'—'};});
   const all=[...(bajaTracking.sheets?.['BAJA LEBAR']||[]),...(bajaTracking.sheets?.['BAJA BALOK']||[])];
   const rows=all.filter(isBajaPerluDiproses);
-  return {boardData:safeBoardData,boardMeta:{months:(boardMeta.months||[]).slice(0,4),weeks:(boardMeta.weeks||[]).slice(0,4),days:(boardMeta.days||[]).slice(0,7)},bajaSummary:{total:rows.length,lebar:rows.filter(x=>x.kind==='BAJA LEBAR').length,balok:rows.filter(x=>x.kind==='BAJA BALOK').length,updatedAt:bajaTracking.updatedAt||null},updatedAt:new Date().toISOString()};
+  return {boardData:safeBoardData,boardMeta:{months:(boardMeta.months||[]).slice(0,4),weeks:(boardMeta.weeks||[]).slice(0,5),days:(boardMeta.days||[]).slice(0,7)},bajaSummary:{total:rows.length,lebar:rows.filter(x=>x.kind==='BAJA LEBAR').length,balok:rows.filter(x=>x.kind==='BAJA BALOK').length,updatedAt:bajaTracking.updatedAt||null},updatedAt:new Date().toISOString()};
  },
  applyPublicSnapshot(snapshot){
   boardData=snapshot?.boardData||{};boardMeta=snapshot?.boardMeta||boardMeta;
@@ -985,7 +1061,7 @@ async function pushCloud(){if(!currentUser||currentRole!=='admin'||syncBusy)retu
 async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){if(currentRole==='admin'){await pushCloud();return}throw new Error('Database Admin belum memiliki data. Minta Admin melakukan sinkronisasi.')}status('Mengambil data terbaru dari database Admin…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data terbaru berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
 function schedulePush(){if(!currentUser||currentRole!=='admin'||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
 window.__t1CloudNotify=schedulePush;
-async function pullPublic(){try{status('Memuat ringkasan publik…');const snap=await getDoc(doc(firestore,'publicDashboard','current'));if(snap.exists()){await window.__T1_READY;window.__T1.applyPublicSnapshot(snap.data());$('status').textContent='Data ringkasan publik berhasil diperbarui.';}else{await window.__T1_READY;window.__T1.applyPublicSnapshot({boardData:{},boardMeta:{months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4'],days:[10,11,12,13,14,15,16]},bajaSummary:{total:0,lebar:0,balok:0}});$('status').textContent='Belum ada data yang dipublikasikan administrator.';}}catch(e){console.error(e);$('status').textContent='Data publik belum dapat dimuat: '+(e.message||e.code||'periksa koneksi dan Firestore Rules');}}
+async function pullPublic(){try{status('Memuat ringkasan publik…');const snap=await getDoc(doc(firestore,'publicDashboard','current'));if(snap.exists()){await window.__T1_READY;window.__T1.applyPublicSnapshot(snap.data());$('status').textContent='Data ringkasan publik berhasil diperbarui.';}else{await window.__T1_READY;window.__T1.applyPublicSnapshot({boardData:{},boardMeta:{months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4','M5'],days:[10,11,12,13,14,15,16]},bajaSummary:{total:0,lebar:0,balok:0}});$('status').textContent='Belum ada data yang dipublikasikan administrator.';}}catch(e){console.error(e);$('status').textContent='Data publik belum dapat dimuat: '+(e.message||e.code||'periksa koneksi dan Firestore Rules');}}
 $('showAdminLogin').addEventListener('click',()=>{document.body.classList.remove('public-view');$('publicBar').hidden=true;$('appShell').hidden=true;$('authGate').hidden=false;});
 $('backPublicButton').addEventListener('click',()=>{$('authGate').hidden=true;$('appShell').hidden=false;document.body.classList.add('public-view');pullPublic();});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;$('authStatus').textContent='Sedang masuk…';let identity=$('loginEmail').value.trim();if(!identity.includes('@')){identity=identity.replace(/\s+/g,'');if(!/^\d{5,20}$/.test(identity)){$('authStatus').textContent='ID Card harus berupa angka sesuai data karyawan.';$('loginButton').disabled=false;return;}identity=identity+'@karyawan-t1.firebaseapp.com';}try{await signInWithEmailAndPassword(auth,identity,$('loginPassword').value);}catch(err){console.error('Login Firebase:',err);$('authStatus').textContent=err.code==='auth/invalid-credential'?'Email/ID Card atau password salah.':err.code==='auth/internal-error'?'Firebase gagal membuka sesi login. Muat ulang halaman lalu coba lagi. Jika tetap muncul, periksa koneksi dan konfigurasi Firebase.':(err.message||'Gagal masuk.');}finally{$('loginButton').disabled=false;}});
@@ -997,4 +1073,81 @@ onAuthStateChanged(auth,async user=>{if(!user){currentRole=null;adminUid=ADMIN_U
 );
 $('saveEmployeePassword').addEventListener('click',async()=>{const a=$('newEmployeePassword').value,b=$('confirmEmployeePassword').value,el=$('passwordChangeStatus');if(a.length<6){el.textContent='Password minimal 6 karakter.';return;}if(a!==b){el.textContent='Konfirmasi password tidak sama.';return;}if(!auth.currentUser){el.textContent='Sesi login berakhir. Silakan login kembali.';return;}const btn=$('saveEmployeePassword');btn.disabled=true;el.textContent='Menyimpan password…';try{await updatePassword(auth.currentUser,a);await completeEmployeePasswordChange();await auth.currentUser.getIdToken(true);const refreshed=await auth.currentUser.getIdTokenResult(true);if(refreshed.claims.mustChangePassword===true)throw new Error('Status password belum diperbarui oleh server. Hubungi Admin.');$('loginButton').disabled=false;setSignedIn(auth.currentUser);await window.__T1_READY;await pullCloud();window.__t1CloudNotify=schedulePush;el.textContent='Password berhasil diperbarui. Dashboard siap digunakan.';}catch(err){console.error(err);el.textContent='Gagal menyelesaikan perubahan: '+(err.message||err.code||'coba kembali');}finally{btn.disabled=false;}});
 setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)pushCloud();else if(!syncBusy)pullCloud().catch(e=>status('Gagal mengambil pembaruan: '+e.message,true));},60000);
-</script></body></html>
+</script>
+<script id="t1-bilingual-layer">
+(()=> {
+ const dict={
+ "Dashboard T1 — Tampilan Publik":"T1仪表板 — 公共视图","• Data ringkasan operasional saja":"• 仅显示运营摘要",
+ "⛶ Presentasi Layar Penuh":"⛶ 全屏演示","Login Administrator":"管理员登录","Dashboard Rapat T1":"T1会议仪表板",
+ "Admin masuk dengan email. Karyawan masuk menggunakan nomor ID Card.":"管理员使用邮箱登录。员工使用工卡编号登录。",
+ "Email Admin / ID Card Karyawan":"管理员邮箱 / 员工工卡编号","Email atau nomor ID Card":"邮箱或工卡编号",
+ "Password":"密码","Password Firebase":"Firebase密码","Masuk ke Dashboard":"进入仪表板","Lihat Dashboard Publik":"查看公共仪表板",
+ "Ganti Password Pertama Kali":"首次修改密码","Untuk keamanan akun, buat password baru sebelum membuka dashboard.":"为保障账户安全，请先设置新密码再打开仪表板。",
+ "Password baru (minimal 6 karakter)":"新密码（至少6个字符）","Ulangi password baru":"再次输入新密码","Simpan Password Baru":"保存新密码",
+ "PAPAN PELAPORAN EVALUASI RAPAT T1":"T1会议评估报告看板","SISTEM MONITORING":"监控系统","Firebase terhubung":"Firebase已连接",
+ "Sinkronkan sekarang":"立即同步","Keluar":"退出","Dashboard":"仪表板","Baja Perlu Diproses":"待处理钢材",
+ "Data Karyawan":"员工资料","Input Manual":"手动录入","File & Pengaturan":"文件与设置","Mode Rapat T1":"T1会议模式",
+ "⛶ Mode Presentasi":"⛶ 演示模式","⬆ Impor 2 File Excel":"⬆ 导入两个Excel文件","↻ Perbarui data":"↻ 更新数据",
+ "Ekspor laporan Excel":"导出Excel报告","Database lokal aktif":"本地数据库已启用",
+ "Ringkasan indikator & hasil pemeriksaan baja":"指标摘要与钢材检查结果","Jumlah indikator":"指标数量",
+ "Kelompok pemantauan":"监控组","Total baris shift":"班次总行数","Karyawan terdaftar":"已登记员工",
+ "Daftar personel aktif":"在岗人员名单","Ringkasan Hasil Pemeriksaan Baja":"钢材检查结果摘要",
+ "Belum diperbarui":"尚未更新","Total perlu diproses":"待处理总数","Baja Lebar":"宽钢材","Baja Balok":"方钢",
+ "Grafik Lingkaran Pencapaian per Shift":"各班次完成率圆环图","Grafik Lingkaran Mingguan dan Bulanan":"每周与每月完成率圆环图",
+ "Pencapaian Mingguan":"每周完成率","Pencapaian Bulanan":"每月完成率","Penempatan Karyawan per Lokasi":"各地点员工安排",
+ "Mengikuti data karyawan terbaru yang disimpan Admin.":"根据管理员保存的最新员工资料显示。",
+ "Daftar mengikuti data pemeriksaan baja terbaru.":"列表根据最新钢材检查数据更新。",
+ "Tabel Papan Pelaporan T1":"T1报告看板表格","Database Karyawan":"员工数据库",
+ "Tambahkan, ubah, atau hapus personel. Data disimpan di komputer ini.":"添加、修改或删除员工。数据保存在此设备中。",
+ "Nama karyawan":"员工姓名","ID Card":"工卡编号","Shift":"班次","Jabatan":"职位","Lokasi tugas":"工作地点",
+ "Pilih lokasi":"选择地点","Foto karyawan":"员工照片","Simpan karyawan":"保存员工","Bersihkan":"清空",
+ "Unduh katalog Excel":"下载Excel目录","Impor Excel / CSV":"导入Excel / CSV","Daftar Karyawan":"员工列表",
+ "Input Indikator Manual":"手动录入指标","Tanggal":"日期","Indikator":"指标","Pelanggaran":"违规",
+ "Tingkat Kehadiran":"出勤率","Ekspor":"出口","Billet Balok":"方坯","Nilai":"数值",
+ "Simpan data manual":"保存手动数据","Riwayat Input Manual":"手动录入记录",
+ "MODE PRESENTASI RAPAT T1 INSPEKSI BILLET - GP":"T1钢坯检查会议演示模式 - GP",
+ "Ringkasan indikator, grafik pencapaian, dan personel yang bertugas di setiap lokasi.":"指标摘要、完成率图表及各地点在岗人员。",
+ "Kembali ke dashboard":"返回仪表板","RINGKASAN & GRAFIK KINERJA":"绩效摘要与图表",
+ "KINERJA OPERASIONAL":"运营绩效","PENCAPAIAN MINGGUAN":"每周完成情况","PENCAPAIAN BULANAN":"每月完成情况",
+ "PERSONEL BERTUGAS":"在岗人员","Penempatan karyawan berdasarkan shift dan lokasi kerja.":"按班次和工作地点安排员工。",
+ "Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.":"仅显示有员工在岗的地点和班次。",
+ "BAJA PERLU DIPROSES":"待处理钢材","MONITORING BAJA":"钢材监控",
+ "Total Baja Perlu Diproses":"待处理钢材总数","Pembaruan Data":"数据更新","Belum ada":"暂无",
+ "Daftar baja yang masih perlu diproses":"仍需处理的钢材列表","‹ Sebelumnya":"‹ 上一页","Berikutnya ›":"下一页 ›",
+ "Panduan Penggunaan":"使用指南","Catatan penting:":"重要提示：","BAJA YANG PERLU DIPROSES":"需要处理的钢材",
+ "Belum ada data":"暂无数据","⬆ Impor File Pelacakan Baja":"⬆ 导入钢材跟踪文件","↻ Perbarui tampilan":"↻ 刷新显示",
+ "Sumber belum dimuat":"尚未加载数据源","Semua Baja":"全部钢材","Pilih file pelacakan baja atau hubungkan folder lokal melalui menu File & Pengaturan.":"请选择钢材跟踪文件，或通过“文件与设置”菜单连接本地文件夹。",
+ "Nama karyawan (opsional)":"员工姓名（可选）","Keterangan / alasan":"说明 / 原因","Simpan":"保存","Hapus":"删除","Edit":"编辑",
+ "Cari nomor tungku, pelanggan, lokasi, ukuran...":"搜索炉号、客户、地点、尺寸..."
+ };
+ let lang=localStorage.getItem('t1_language')||'id';
+ const originals=new WeakMap();
+ function translate(){
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=tw.nextNode()){
+   if(!originals.has(n)) originals.set(n,n.nodeValue);
+   const raw=originals.get(n), key=raw.trim();
+   if(dict[key]) n.nodeValue=lang==='zh'?raw.replace(key,dict[key]):raw;
+  }
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+   ['placeholder','title','aria-label'].forEach(a=>{
+    const v=el.getAttribute(a); if(!v)return;
+    if(!el.dataset['orig'+a])el.dataset['orig'+a]=v;
+    const orig=el.dataset['orig'+a];
+    if(dict[orig])el.setAttribute(a,lang==='zh'?dict[orig]:orig);
+   });
+  });
+  document.documentElement.lang=lang==='zh'?'zh-CN':'id';
+  const b=document.getElementById('languageToggle');
+  if(b){b.textContent=lang==='zh'?'中文 / ID':'ID / 中文';b.title=lang==='zh'?'切换到印度尼西亚语':'Ganti ke Bahasa Mandarin';}
+ }
+ function start(){
+  const b=document.getElementById('languageToggle');
+  if(b)b.addEventListener('click',()=>{lang=lang==='id'?'zh':'id';localStorage.setItem('t1_language',lang);translate();});
+  translate();
+  new MutationObserver(()=>translate()).observe(document.body,{childList:true,subtree:true,characterData:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+</body></html>
