@@ -956,7 +956,7 @@ function renderMeeting(){
  renderMeetingPeriodPieSet('weeklyMeetingPieCards',(i,sh)=>meetingWeekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[meetingWeekIndex],'meetWeek');
  renderMeetingPeriodPieSet('monthlyMeetingPieCards',(i,sh)=>boardData[i+'-'+sh]?.month??null,'meetMonth');
  renderRotationPlanStatus();
- const rosterSource=activeRoster?.rotation===true&&activeRoster?.employees?.length?activeRoster.employees:employees;
+ const rosterSource=activeRoster&&Array.isArray(activeRoster.employees)?activeRoster.employees:employees;
  const rosterShifts=['A','B','C','R'];
  $('activeRosterLabel').textContent='Data karyawan terbaru • diperbarui otomatis';
  $('rosterUpdatedAt').textContent='Mengikuti data master karyawan. Perubahan lokasi dan shift dari Admin akan langsung ditampilkan setelah tersimpan dan tersinkron.';
@@ -964,7 +964,7 @@ function renderMeeting(){
  const rosterHtml=rosterLocations.map(loc=>{
   const group=rosterSource.filter(e=>(e.location||'').trim()===loc);
   if(!group.length)return '';
-  const showShift=sh=>{const people=group.filter(e=>e.shift===sh);if(!people.length)return '';return '<div class="roster-shift"><h4>SHIFT '+sh+' <span class="pill">'+people.length+' orang</span></h4>'+people.map(e=>'<div class="person"><img class="roster-photo" src="'+esc(e.photo||employeePlaceholder())+'" alt="Foto '+esc(e.name)+'"><div><strong>'+esc(e.name)+'</strong><span>'+esc(e.role||'Jabatan belum diisi')+'<br>ID Card: '+esc(e.card)+'</span></div></div>').join('')+'</div>';};
+  const showShift=sh=>{const people=group.filter(e=>e.shift===sh);if(!people.length)return '';return '<div class="roster-shift"><h4>SHIFT '+sh+' <span class="pill">'+people.length+' orang</span></h4>'+people.map(e=>'<div class="person"><img class="roster-photo" src="'+esc(e.photo||employeePlaceholder())+'" alt="Foto '+esc(e.name)+'"><div><strong>'+esc(e.name)+'</strong><span>'+esc(e.role||'Jabatan belum diisi')+'<br>ID Card: '+esc(e.card)+'</span><button type="button" class="btn small secondary roster-remove-btn" data-roster-remove="'+esc(e.id)+'" style="margin-top:6px">Hapus penempatan</button></div></div>').join('')+'</div>';};
   const shiftsHtml=rosterShifts.map(showShift).join('');
   const locationTitle=loc==='PENANGGUNG JAWAB'?'PENANGGUNG JAWAB':'Lokasi '+loc;
   return '<div class="location-card"><h3>'+locationTitle+' <span class="pill">'+group.length+' orang</span></h3>'+shiftsHtml+'</div>';
@@ -979,6 +979,31 @@ function renderMeeting(){
 }
 
 function cloneRosterEmployees(list){return list.map(e=>({id:e.id,name:e.name,card:e.card,shift:e.shift,role:e.role,location:e.location,photo:e.photo||''}));}
+
+async function removeRosterPlacement(employeeId){
+ const current=activeRoster&&Array.isArray(activeRoster.employees)?cloneRosterEmployees(activeRoster.employees):cloneRosterEmployees(employees);
+ const removed=current.find(e=>String(e.id)===String(employeeId));
+ if(!removed)return;
+ if(!confirm('Hapus penempatan '+removed.name+' dari tampilan shift aktif? Data master karyawan tidak akan dihapus. Karyawan akan dimasukkan ke persiapan shift berikutnya.'))return;
+ const currentShift=String(activeRoster?.shift||removed.shift||'A');
+ const nextShift=nextShiftCode(String(removed.shift||currentShift).toUpperCase());
+ const remaining=current.filter(e=>String(e.id)!==String(employeeId));
+ const nextList=cloneRosterEmployees(preparedRosters[nextShift]?.employees||[]);
+ const already=nextList.some(e=>String(e.id)===String(removed.id)||String(e.card)===String(removed.card));
+ if(!already)nextList.push({...removed,shift:nextShift});
+ preparedRosters[nextShift]={shift:nextShift,employees:nextList,preparedAt:new Date().toISOString(),source:'Penempatan yang dihapus dari shift sebelumnya'};
+ rosterHistory.push({changedAt:new Date().toISOString(),fromShift:currentShift,toShift:nextShift,employees:[{...removed,shift:nextShift}],note:'Penempatan dihapus; disiapkan untuk shift berikutnya'});
+ activeRoster={...(activeRoster||{}),shift:currentShift,employees:remaining,activatedAt:activeRoster?.activatedAt||new Date().toISOString(),rotation:true};
+ await saveKV('activeRoster',activeRoster);
+ await saveKV('preparedRosters',preparedRosters);
+ await saveKV('rosterHistory',rosterHistory);
+ renderMeeting();
+ alert(removed.name+' telah dikeluarkan dari penempatan aktif dan dimasukkan ke persiapan Shift '+nextShift+'. Data master tetap tersimpan.');
+}
+$('locationRoster').addEventListener('click',event=>{
+ const button=event.target.closest('[data-roster-remove]');
+ if(button)removeRosterPlacement(button.getAttribute('data-roster-remove')).catch(error=>{console.error(error);alert('Gagal menghapus penempatan: '+error.message)});
+});
 $('historyToggle').onclick=()=>{const content=$('rosterHistoryContent'),button=$('historyToggle'),expanded=button.getAttribute('aria-expanded')==='true';content.hidden=expanded;button.setAttribute('aria-expanded',String(!expanded));button.firstChild.textContent=expanded?'Lihat riwayat · ':'Tutup riwayat · ';};
 $('prepareShift').onchange=renderMeeting;
 $('prepareRoster').onclick=async()=>{const sh=$('prepareShift').value,list=employees.filter(e=>e.shift===sh);if(!list.length){alert('Belum ada karyawan pada Shift '+sh+'. Perbarui Data Karyawan terlebih dahulu.');return;}preparedRosters[sh]={shift:sh,employees:cloneRosterEmployees(list),preparedAt:new Date().toISOString()};await saveKV('preparedRosters',preparedRosters);renderMeeting();alert('Persiapan Shift '+sh+' tersimpan. Tampilan shift aktif belum berubah.');};
