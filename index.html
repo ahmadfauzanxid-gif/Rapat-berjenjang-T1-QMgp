@@ -781,6 +781,36 @@ $('empPhoto').onchange=async()=>{
  if(f.size>5*1024*1024){alert('Ukuran foto maksimal 5 MB.');$('empPhoto').value='';return}
  $('empPhotoPreview').src=await readImageFile(f);
 };
+function syncSavedEmployeePlacement(employee){
+ const hasPlacement=!!(String(employee.location||'').trim()&&String(employee.shift||'').trim());
+ const samePerson=e=>String(e.id)===String(employee.id)||(employee.card&&String(e.card||'')===String(employee.card));
+ // Keep the active roster as the source for intentional removals, but refresh
+ // an existing placement whenever its master employee record is edited.
+ if(activeRoster&&Array.isArray(activeRoster.employees)){
+  const list=cloneRosterEmployees(activeRoster.employees);
+  const index=list.findIndex(samePerson);
+  if(index>=0){
+   if(hasPlacement)list[index]=cloneRosterEmployees([employee])[0];
+   else list.splice(index,1);
+   activeRoster={...activeRoster,employees:list};
+  }else if(hasPlacement){
+   list.push(cloneRosterEmployees([employee])[0]);
+   activeRoster={...activeRoster,employees:list};
+  }
+ }
+ // Also refresh a person already assigned in any prepared shift.
+ Object.keys(preparedRosters||{}).forEach(shift=>{
+  const roster=preparedRosters[shift];
+  if(!roster||!Array.isArray(roster.employees))return;
+  const list=cloneRosterEmployees(roster.employees);
+  const index=list.findIndex(samePerson);
+  if(index>=0){
+   if(hasPlacement)list[index]=cloneRosterEmployees([employee])[0];
+   else list.splice(index,1);
+   preparedRosters[shift]={...roster,employees:list};
+  }
+ });
+}
 $('employeeForm').onsubmit=async e=>{
  e.preventDefault();
  const typedName=$('empName').value.trim();
@@ -792,6 +822,9 @@ $('employeeForm').onsubmit=async e=>{
  const obj={id,name:typedName,card:$('empCard').value.trim(),shift:$('empShift').value,role:$('empRole').value.trim(),location:$('empLocation').value,photo};
  await req(store('employees','readwrite').put(obj));
  employees=await req(store('employees').getAll());
+ syncSavedEmployeePlacement(obj);
+ if(activeRoster)await saveKV('activeRoster',activeRoster);
+ if(Object.keys(preparedRosters||{}).length)await saveKV('preparedRosters',preparedRosters);
  fillEmployeeCatalog();clearEmp();renderAll();
 };
 window.editEmployee=id=>{
