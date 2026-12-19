@@ -1118,7 +1118,61 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Belum ada data":"暂无数据","⬆ Impor File Pelacakan Baja":"⬆ 导入钢材跟踪文件","↻ Perbarui tampilan":"↻ 刷新显示",
  "Sumber belum dimuat":"尚未加载数据源","Semua Baja":"全部钢材","Pilih file pelacakan baja atau hubungkan folder lokal melalui menu File & Pengaturan.":"请选择钢材跟踪文件，或通过“文件与设置”菜单连接本地文件夹。",
  "Nama karyawan (opsional)":"员工姓名（可选）","Keterangan / alasan":"说明 / 原因","Simpan":"保存","Hapus":"删除","Edit":"编辑",
- "Cari nomor tungku, pelanggan, lokasi, ukuran...":"搜索炉号、客户、地点、尺寸..."
+ "Cari nomor tungku, pelanggan, lokasi, ukuran...":"搜索炉号、客户、地点、尺寸...",
+ "Sumber data: M3 (minggu terakhir yang terisi)":"数据来源：M3（最近一个有数据的星期）",
+ "Sumber data: kolom Bulan ini":"数据来源：本月列",
+ "kolom Bulan ini":"本月列",
+ "Data tersedia":"有数据",
+ "Data belum tersedia":"暂无数据",
+ "Tepat Waktu Pelaporan Abnormal Kualitas":"质量异常报告及时率",
+ "Tepat Waktu Pelaporan":"报告及时率",
+ "Abnormal Kualitas":"质量异常",
+ "Penerimaan Stokfile":"库存文件接收率",
+ "Belum ada karyawan yang dijadwalkan bertugas.":"暂无员工排班。",
+ "Otomatis":"自动",
+ "Total Perlu Diproses":"待处理总数",
+ "Jam Inspeksi":"检查时间",
+ "Grup":"组别",
+ "No. Tungku":"炉号",
+ "Pelanggan":"客户",
+ "Ukuran":"尺寸",
+ "Meter":"米数",
+ "Defect 1":"缺陷1",
+ "Defect 2":"缺陷2",
+ "Defect1":"缺陷1",
+ "Defect2":"缺陷2",
+ "Jenis":"类型",
+ "Lokasi":"地点",
+ "Shift A":"A班",
+ "Shift B":"B班",
+ "Shift C":"C班",
+ "Jumlah":"数量",
+ "Batang":"支",
+ "Kali":"次",
+ "Setiap Shift":"各班次",
+ "Setiap lokasi":"各地点",
+ "员工":"员工",
+ "Persentase":"百分比",
+ "出勤率":"出勤率",
+ "Penempatan Karyawan":"员工安排",
+ "各地点员工安排":"各地点员工安排",
+ "Daftar baja yang masih perlu diproses":"仍需处理的钢材清单",
+ "Pelacakan Baja":"钢材跟踪",
+ "BAJA LEBAR":"宽钢材",
+ "BAJA BALOK":"方钢",
+ "Hasil Pengolahan":"处理结果",
+ "Keterangan":"说明",
+ "Potong":"切割",
+ "DIPISAH":"已分开",
+ "DIPISAHKAN":"已分开",
+ "MASIH ADA":"仍有",
+ "DIPISAH/DIPOTONG ULANG":"分开／重新切割",
+ "DIPISAH • PERLU DITINDIS":"已分开 • 需要压平",
+ "DIPISAH • GERINDA MESIN":"已分开 • 机器打磨",
+ "Ketuk untuk melihat tabel lengkap":"点击查看完整表格",
+ "Dashboard T1 Inspeksi Billet - GP • Database lokal + sinkronisasi Firebase":"T1钢坯检查仪表板 - GP • 本地数据库 + Firebase同步",
+ "Update:":"更新：",
+ "Belum ada karyawan yang dijadwalkan bertugas":"暂无员工排班",
  };
  let lang=localStorage.getItem('t1_language')||'id';
  const originals=new WeakMap();
@@ -1128,6 +1182,10 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
    if(!originals.has(n)) originals.set(n,n.nodeValue);
    const raw=originals.get(n), key=raw.trim();
    if(dict[key]) n.nodeValue=lang==='zh'?raw.replace(key,dict[key]):raw;
+   else if(lang==='zh'){
+    const prefix=Object.keys(dict).find(k=>k.endsWith(':') && raw.trim().startsWith(k));
+    if(prefix)n.nodeValue=raw.replace(prefix,dict[prefix]);
+   }
   }
   document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
    ['placeholder','title','aria-label'].forEach(a=>{
