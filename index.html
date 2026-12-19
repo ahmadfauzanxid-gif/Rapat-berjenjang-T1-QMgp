@@ -180,6 +180,23 @@ td,th{border-color:#dce5ed!important}
 @media(max-width:700px){#meeting.fullscreen-mode{padding:10px}#meeting.fullscreen-mode .meeting-slide .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#meeting.fullscreen-mode .meeting-slide .meeting-charts{grid-template-columns:1fr}#meeting.fullscreen-mode .meeting-slide.active{min-height:calc(100vh - 95px)}.meeting-slide-controls{gap:8px;padding:8px}.meeting-slide-controls .btn{padding:9px 10px;font-size:12px}}
 
 
+/* PRESENTASI FULLSCREEN: setiap bagian tampil sebagai satu slide utuh */
+#meeting.fullscreen-mode{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;margin:0!important;padding:clamp(14px,2vw,30px)!important;display:flex!important;flex-direction:column!important;background:linear-gradient(135deg,#eaf2f8,#f7fafc 55%,#e5f2ef)!important}
+#meeting.fullscreen-mode>.panel{flex:0 0 auto;margin:0 0 10px!important;padding:8px 12px!important;background:rgba(255,255,255,.9)!important}
+#meeting.fullscreen-mode .meeting-top h2{font-size:clamp(15px,1.8vw,22px)!important}
+#meeting.fullscreen-mode .meeting-top .note{display:none!important}
+#meeting.fullscreen-mode .meeting-slide-deck{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column}
+#meeting.fullscreen-mode .meeting-slide{display:none!important;flex:1 1 auto;min-height:0!important;overflow:auto;padding:0 2px 10px}
+#meeting.fullscreen-mode .meeting-slide.active{display:flex!important;flex-direction:column}
+#meeting.fullscreen-mode .meeting-slide-heading{flex:0 0 auto;margin-bottom:8px;padding:0 4px}
+#meeting.fullscreen-mode .meeting-slide-heading h2{font-size:clamp(22px,2.5vw,36px)}
+#meeting.fullscreen-mode .meeting-slide .meeting-section{flex:1 1 auto;min-height:0;margin:0!important;overflow:auto}
+#meeting.fullscreen-mode .meeting-slide-controls{flex:0 0 auto;position:relative!important;bottom:auto!important;margin:8px 0 0!important;padding:9px 12px!important}
+#meeting.fullscreen-mode .meeting-baja-section .tablewrap{max-height:calc(100dvh - 260px)!important;overflow:auto}
+#meeting.fullscreen-mode .meeting-baja-section .cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#meeting.fullscreen-mode .meeting-chart-section .meeting-charts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:700px){#meeting.fullscreen-mode{padding:8px!important}#meeting.fullscreen-mode>.panel{padding:7px!important}#meeting.fullscreen-mode .meeting-slide .meeting-section{padding:10px!important}#meeting.fullscreen-mode .meeting-baja-section .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}#meeting.fullscreen-mode .meeting-chart-section .meeting-charts{grid-template-columns:1fr!important}#meeting.fullscreen-mode .meeting-baja-section .tablewrap{max-height:calc(100dvh - 300px)!important}}
+
 /* === SLIDE 2 COMPACT ROSTER + PRESENTATION COLOR THEME === */
 #meeting.fullscreen-mode{background:linear-gradient(135deg,#dcecf5 0%,#e8f4f1 48%,#dce8f5 100%)!important;color:#18334c}
 #meeting.fullscreen-mode .meeting-slide{background:transparent}
@@ -408,7 +425,7 @@ body.employee-view .admin-only{display:none!important}
 
 <section id="meeting" class="page">
  <div class="panel">
-  <div class="meeting-top"><div><h2 style="margin:0;color:var(--navy)">MODE PRESENTASI RAPAT T1 INSPEKSI BILLET - GP</h2><div class="note">Ringkasan indikator, grafik pencapaian, dan personel yang bertugas di setiap lokasi.</div></div><div class="toolbar"><button class="btn" id="meetingFullscreen">⛶ Layar penuh</button><button class="btn secondary" id="meetingExit">Kembali ke dashboard</button></div></div>
+  <div class="meeting-top"><div><h2 style="margin:0;color:var(--navy)">MODE PRESENTASI RAPAT T1 INSPEKSI BILLET - GP</h2><div class="note">Ringkasan indikator, grafik pencapaian, dan personel yang bertugas di setiap lokasi.</div></div><div class="toolbar"><button class="btn" id="meetingFullscreen">⛶ Mulai Presentasi Layar Penuh</button><button class="btn secondary" id="meetingExit">Kembali ke dashboard</button></div></div>
  </div>
  <div class="meeting-slide-deck">
   <section class="meeting-slide active" data-slide="0" aria-label="Slide 1: Ringkasan dan grafik">
