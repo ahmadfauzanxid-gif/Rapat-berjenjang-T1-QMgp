@@ -1342,6 +1342,18 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Baja Ekspor":"出口",
  "BAJA EKSPOR":"出口",
  "Baja ekspor":"出口",
+
+ "Data tersedia":"有数据",
+ "Data belum tersedia":"暂无数据",
+ "Kasus":"案例",
+ "Batang":"支",
+ "Jumlah kasus":"案例数量",
+ "Jumlah batang":"钢材支数",
+ "出口":"出口",
+ "方钢":"方钢",
+ "质量异常报告及时率":"质量异常报告及时率",
+ "库存文件接收率":"库存文件接收率",
+ "出勤率":"出勤率",
  "Belum ada karyawan yang dijadwalkan bertugas":"暂无员工排班",
  };
  let lang=localStorage.getItem('t1_language')||'id';
@@ -1354,7 +1366,14 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
    if(dict[key]) n.nodeValue=lang==='zh'?raw.replace(key,dict[key]):raw;
    else if(lang==='zh'){
     const prefix=Object.keys(dict).find(k=>k.endsWith(':') && raw.trim().startsWith(k));
-    if(prefix)n.nodeValue=raw.replace(prefix,dict[prefix]);
+    let translated=prefix?raw.replace(prefix,dict[prefix]):raw;
+    // Translate Indonesian units embedded in dynamic metric values, e.g. "0 Kali",
+    // "100.00% Kasus", and "30 Batang", without changing the numbers.
+    translated=translated
+      .replace(/Kali/gi,'次')
+      .replace(/Kasus/gi,'例')
+      .replace(/Batang/gi,'支');
+    if(translated!==raw)n.nodeValue=translated;
    }
   }
   document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
