@@ -664,8 +664,12 @@ function latestDailyValue(i,shift){
 // selalu baca kolom ke-7 (paling kanan) dari Data 7 Hari Terakhir.
 function dashboardDailyValue(i,shift){
  const row=boardData[i+'-'+shift];
- if(!row||!Array.isArray(row.days)||row.days.length<7)return null;
- return row.days[6];
+ if(!row||!Array.isArray(row.days)||row.days.length<6)return null;
+ // Pada pembacaan sheet T1 yang sekarang, row.days[5] adalah kolom tanggal terakhir (tanggal 16).
+ // row.days[6] justru berisi kolom Tren, bukan data tanggal.
+ const value=row.days[5];
+ if(value===null||value===undefined||value===''||value==='/'||value==='OFF')return null;
+ return value;
 }
 function latestAvailableWeekIndex(){
  // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
@@ -707,7 +711,7 @@ function renderCharts(){
  Object.values(charts).forEach(c=>c.destroy());charts={};
  $('shiftPieCards').innerHTML=shifts.map(sh=>'<div class="shift-pie-card"><h4>Shift '+sh+'</h4><canvas id="pieShift'+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{let v=dashboardDailyValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
  shifts.forEach(sh=>{
-  const available=IND.filter((it,i)=>hasIndicatorValue(dashboardDailyValue(i,sh))).length;
+  const available=IND.filter((it,i)=>targetMet(i,dashboardDailyValue(i,sh))).length;
   const centerText={id:'centerText'+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();const cx=(chartArea.left+chartArea.right)/2,cy=(chartArea.top+chartArea.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 14px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
   charts['pie'+sh]=new Chart($('pieShift'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
