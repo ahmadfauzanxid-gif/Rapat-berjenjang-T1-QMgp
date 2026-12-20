@@ -672,8 +672,13 @@ function dashboardDailyValue(i,shift){
  return value;
 }
 function latestAvailableWeekIndex(){
- // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
- for(let w=4;w>=0;w--){
+ // Pilih hanya kolom yang header-nya benar-benar M1, M2, M3, M4, atau M5.
+ // Ini mencegah kolom tanggal harian (misalnya tanggal 10) terbaca sebagai M5.
+ const weekIndexes=(boardMeta.weeks||[])
+  .map((label,index)=>({label:String(label??'').trim(),index}))
+  .filter(x=>/^M[1-5]$/i.test(x.label));
+ for(let k=weekIndexes.length-1;k>=0;k--){
+  const w=weekIndexes[k].index;
   if(IND.some((it,i)=>shifts.some(sh=>hasIndicatorValue((boardData[i+'-'+sh]?.weeks||[])[w]))))return w;
  }
  return -1;
