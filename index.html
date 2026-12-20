@@ -290,16 +290,6 @@ body.employee-view .admin-only{display:none!important}
 .dashboard-summary-collapsible>summary small{font-weight:500;color:var(--muted,#64748b);font-size:12px}
 .dashboard-summary-collapsible[open]>summary{border-bottom:1px solid var(--line,#dbe3ef)}
 .dashboard-summary-collapsible>.cards,.dashboard-summary-collapsible>#publicBajaSummary{margin:14px}
-
-/* Grafik presentasi: animasi masuk dan aksen visual */
-.shift-pie-card,.meeting-chart{transition:transform .35s ease,box-shadow .35s ease;transform-origin:center}
-.shift-pie-card:hover,.meeting-chart:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(16,43,70,.13)!important}
-.shift-pie-card canvas,.meeting-chart canvas{filter:drop-shadow(0 5px 8px rgba(23,105,170,.10))}
-.header-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.language-toggle{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 13px;font-weight:800;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.shift-pie-card,.meeting-chart{transition:none!important}}
-
-
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><div class="toolbar"><button class="btn dark" id="publicDashboardPresentBtn" type="button">⛶ Presentasi Layar Penuh</button><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div></div>
@@ -329,7 +319,7 @@ body.employee-view .admin-only{display:none!important}
    <h1>PAPAN PELAPORAN EVALUASI RAPAT T1</h1>
    <p>Dashboard monitoring • Shift A / B / C • Pembaruan Excel lokal • Data karyawan</p>
   </div>
-  <div class="header-tools"><button type="button" class="language-toggle" id="languageToggle" aria-label="Ganti bahasa">中文 / ID</button><div class="header-chip"><span class="live-dot"></span> SISTEM MONITORING</div></div>
+  <div class="header-chip"><span class="live-dot"></span> SISTEM MONITORING</div>
  </div>
 </header>
 <div id="cloudBar" hidden><span id="cloudStatus">Firebase terhubung</span><div class="toolbar"><button class="btn secondary" id="syncCloudNow" type="button">Sinkronkan sekarang</button><button class="btn dark" id="logoutButton" type="button">Keluar</button></div></div>
@@ -454,13 +444,11 @@ body.employee-view .admin-only{display:none!important}
   <section class="meeting-slide active" data-slide="0" aria-label="Slide 1: Ringkasan dan grafik">
    <div class="meeting-slide-heading"><span>SLIDE 1 / 3</span><h2>RINGKASAN & GRAFIK KINERJA</h2><p>Indikator utama dan pencapaian Shift A, B, dan C.</p></div>
  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">KINERJA OPERASIONAL</span><h2>Grafik Lingkaran Pencapaian per Shift</h2><p>Ringkasan indikator harian untuk Shift A, B, dan C.</p></div><div class="meeting-charts" id="meetingCharts"></div></section>
-  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN MINGGUAN</span><h2 id="meetingWeeklyTitle">Grafik Mingguan</h2><p id="meetingWeeklyPeriod">Minggu terakhir yang memiliki data (M1–M5).</p></div><div class="meeting-charts" id="weeklyMeetingPieCards"></div></section>
-  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN BULANAN</span><h2>Grafik Bulanan</h2><p id="meetingMonthlyPeriod">Data bulan berjalan.</p></div><div class="meeting-charts" id="monthlyMeetingPieCards"></div></section>
 
   </section>
   <section class="meeting-slide" data-slide="1" aria-label="Slide 2: Personel bertugas">
    <div class="meeting-slide-heading"><span>SLIDE 2 / 3</span><h2>PERSONEL BERTUGAS</h2><p>Penempatan karyawan berdasarkan shift dan lokasi kerja.</p></div>
- <section class="panel meeting-section meeting-roster-section"><div class="sectionhead"><div class="meeting-section-heading"><span class="meeting-section-kicker">PERSONEL BERTUGAS</span><h2>Penempatan Karyawan per Lokasi</h2><p>Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.</p></div><span class="pill" id="meetingDate"></span></div><div class="roster-control"><div><b id="activeRosterLabel">Tampilan awal: seluruh data karyawan</b><div class="note" id="rosterUpdatedAt">Belum ada aktivasi shift.</div></div><div class="toolbar"><label class="note" for="prepareShift">Siapkan shift:</label><select id="prepareShift"><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select><button class="btn secondary" id="prepareRoster">Simpan persiapan</button><button class="btn" id="activateRoster">AKTIFKAN SHIFT BARU</button></div><div class="toolbar" style="margin-top:10px;flex-wrap:wrap"><label class="note" for="rotationEffectiveAt">Jadwalkan rotasi 8 jam mulai:</label><input id="rotationEffectiveAt" type="datetime-local" style="max-width:230px"><button type="button" class="btn secondary" id="prepareRotation8h">Siapkan rotasi A → B → C</button></div></div><div class="note" id="rotationPlanStatus">Belum ada jadwal rotasi 8 jam.</div><div class="note" id="preparedStatus">Belum ada data persiapan shift.</div><div class="location-grid" id="locationRoster"></div><div class="roster-history"><div class="sectionhead"><h2>Riwayat Pergantian Shift</h2><button type="button" class="pill roster-history-toggle" id="historyToggle" aria-expanded="false" aria-controls="rosterHistoryContent">Lihat riwayat · <span id="historyCount">0 riwayat</span></button></div><div id="rosterHistoryContent" class="roster-history-content" hidden><div id="rosterHistoryList" class="tablewrap"></div></div></div></section>
+ <section class="panel meeting-section meeting-roster-section"><div class="sectionhead"><div class="meeting-section-heading"><span class="meeting-section-kicker">PERSONEL BERTUGAS</span><h2>Penempatan Karyawan per Lokasi</h2><p>Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.</p></div><span class="pill" id="meetingDate"></span></div><div class="roster-control"><div><b id="activeRosterLabel">Tampilan awal: seluruh data karyawan</b><div class="note" id="rosterUpdatedAt">Belum ada aktivasi shift.</div></div><div class="toolbar"><label class="note" for="prepareShift">Siapkan shift:</label><select id="prepareShift"><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select><button class="btn secondary" id="prepareRoster">Simpan persiapan</button><button class="btn" id="activateRoster">AKTIFKAN SHIFT BARU</button></div></div><div class="note" id="preparedStatus">Belum ada data persiapan shift.</div><div class="location-grid" id="locationRoster"></div><div class="roster-history"><div class="sectionhead"><h2>Riwayat Pergantian Shift</h2><button type="button" class="pill roster-history-toggle" id="historyToggle" aria-expanded="false" aria-controls="rosterHistoryContent">Lihat riwayat · <span id="historyCount">0 riwayat</span></button></div><div id="rosterHistoryContent" class="roster-history-content" hidden><div id="rosterHistoryList" class="tablewrap"></div></div></div></section>
   </section>
   <section class="meeting-slide" data-slide="2" aria-label="Slide 3: Baja perlu diproses">
    <div class="meeting-slide-heading"><span>SLIDE 3 / 3</span><h2>BAJA PERLU DIPROSES</h2><p>Data mengikuti menu Baja Perlu Diproses secara otomatis.</p></div>
@@ -535,7 +523,7 @@ const IND=[
  {name:'Ekspor',target:75,standard:'>75',unit:'Batang'},
  {name:'Billet Balok',target:280,standard:'>280',unit:'Batang'}
 ];
-const shifts=['A','B','C'];let activeRoster=null,preparedRosters={},rosterHistory=[],shiftRotationPlan=null;let db,boardData={},boardMeta={days:[10,11,12,13,14,15,16],months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4','M5']},employees=[],manual=[],folderHandle=null,scanTimer=null,charts={};
+const shifts=['A','B','C'];let activeRoster=null,preparedRosters={},rosterHistory=[];let db,boardData={},boardMeta={days:[10,11,12,13,14,15,16],months:['Sep','Okt','Nov','Desember'],weeks:['M1','M2','M3','M4','M5']},employees=[],manual=[],folderHandle=null,scanTimer=null,charts={};
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
 $('mDate').value=today();
@@ -544,7 +532,7 @@ function store(name,mode='readonly'){return db.transaction(name,mode).objectStor
 function req(q){return new Promise((res,rej)=>{q.onsuccess=()=>{if(q.transaction?.mode==='readwrite'&&!window.__t1ApplyingCloud)window.__t1CloudNotify?.();res(q.result)};q.onerror=()=>rej(q.error)})}
 async function saveKV(key,value){await req(store('kv','readwrite').put({key,value}))}
 async function getKV(key){return (await req(store('kv').get(key)))?.value}
-async function loadDB(){db=await openDB();employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];shiftRotationPlan=await getKV('shiftRotationPlan')||null;bajaTracking=await getKV('bajaTracking')||bajaTracking;renderAll();renderBaja();renderBajaMeeting()}
+async function loadDB(){db=await openDB();employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;renderAll();renderBaja();renderBajaMeeting()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function norm(v){return String(v??'').toLowerCase().replace(/\s+/g,' ').trim()}
 function pct(v){if(v==null||v==='')return '—';let n=Number(v);return (Math.abs(n)<=1?n*100:n).toFixed(2)+'%'}
@@ -558,8 +546,8 @@ const BAJA_SEED={"BAJA LEBAR":[{"kind":"BAJA LEBAR","rowNumber":5,"time":"2026-1
 let bajaTracking={sheets:BAJA_SEED,sourceName:'File pelacakan baja yang diunggah',updatedAt:null},bajaView='ALL';
 function parseBajaTracking(wb,sourceName='File pelacakan baja'){
  const configs=[
- {sheet:'BAJA LEBAR',kind:'BAJA LEBAR',cols:{time:1,group:2,furnace:3,customer:4,size:5,meter:6,remark:7,defect1:8,defect2:9,grind:10,cd:11,cd2:12,location:13,result:14,actual:15,note:16}},
- {sheet:'BAJA BALOK',kind:'BAJA BALOK',cols:{time:1,group:2,furnace:3,combined:4,customer:5,size:6,meter:7,remark:8,defect1:9,defect2:10,grind:11,cd:12,location:13,result:14,actual:15,note:16}}
+ {sheet:'BAJA LEBAR',kind:'BAJA LEBAR',cols:{time:0,group:1,furnace:2,customer:3,size:4,meter:5,remark:6,defect1:7,defect2:8,grind:9,cd:10,cd2:11,location:12,result:13,actual:14,note:15}},
+ {sheet:'BAJA BALOK',kind:'BAJA BALOK',cols:{time:0,group:1,furnace:2,combined:3,customer:4,size:5,meter:6,remark:7,defect1:8,defect2:9,grind:10,cd:11,location:12,result:13,actual:14,note:15}}
  ];
  const out={};
  configs.forEach(cfg=>{const ws=wb.Sheets[cfg.sheet];if(!ws)return;const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true}),records=[];
@@ -571,18 +559,16 @@ function parseBajaTracking(wb,sourceName='File pelacakan baja'){
 }
 function fmtBajaTime(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('id-ID');}
 function isBajaPerluDiproses(x){
- const normText=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/\\s+/g,' ').trim();
- const remark=normText(x.remark), note=normText(x.note), result=normText(x.result);
- const combined=normText([x.remark,x.note,x.actual,x.grind].join(' '));
- // Acuan Excel: pisah/dipisah dan variasi keterangan proses ulang.
- const separated=/(^|[^A-Z])(?:DI)?PISAH(?:KAN)?(?:[^A-Z]|$)/.test(remark) ||
-                 /PISAH|POTONG ULANG/.test(remark);
- if(!separated || /SUDAH\\s+(?:DI)?PISAH(?:KAN)?/.test(remark))return false;
- // XM selalu perlu ditampilkan; XM OK hanya disembunyikan bila tidak ada tindak lanjut tersisa.
+ // Kandidat hanya catatan DIPISAH/DIPISAHKAN; jangan ikutkan catatan SUDAH DIPISAH.
+ const k=norm([x.remark,x.note].filter(Boolean).join(' ')).toUpperCase().replace(/\s+/g,' ').trim();
+ const isSeparated=/(^|[^A-Z])DIPISAH(?:KAN)?([^A-Z]|$)/.test(k) && !/(^|[^A-Z])SUDAH\s+DIPISAH(?:KAN)?([^A-Z]|$)/.test(k);
+ if(!isSeparated)return false;
+ const result=norm(x.result||'').toUpperCase().replace(/\s+/g,' ').trim();
+ // Status XM selalu tetap ditampilkan. XM OK hanya tampil jika masih ada defect tersisa.
  if(result==='XM')return true;
- const stillNeedsWork=/(MASIH\\s+ADA(?:\\s+DEFECT)?|DEFECT|PERLU\\s+DITINDIS|DITINDIS|GURINDA|GERINDA|GRINDA|POTONG\\s+ULANG|BELUM\\s+LURUS)/.test(combined);
- if(result==='XM OK')return stillNeedsWork;
- // Hasil kosong/selain XM OK tetap ditampilkan jika masih ada keterangan pemisahan.
+ const evidence=[x.remark,x.note,x.defect1,x.defect2,x.actual,x.grind,x.result].filter(Boolean).join(' ').toUpperCase().replace(/\s+/g,' ').trim();
+ const hasRemainingDefect=/MASIH ADA\s+(?:DEFECT\s*)?D\s*\d{1,3}\b/.test(evidence);
+ if(result==='XM OK'&&!hasRemainingDefect)return false;
  return true;
 }
 function renderBaja(){
@@ -593,18 +579,9 @@ function renderBaja(){
  $('bajaTable').innerHTML=rows.length?'<table style="min-width:1150px"><thead><tr><th>Jenis</th><th>Jam Inspeksi</th><th>Grup</th><th>No. Tungku</th><th>No. Gabungan</th><th>Pelanggan</th><th>Ukuran</th><th>Meter</th><th>Defect 1</th><th>Defect 2</th><th>Metode Gerinda</th><th>Lokasi</th><th>Hasil Pengolahan</th><th>Keterangan</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+cell(x.kind)+'</td><td>'+cell(fmtBajaTime(x.time))+'</td><td>'+cell(x.group)+'</td><td class="name">'+cell(x.furnace)+'</td><td>'+cell(x.combined)+'</td><td>'+cell(x.customer)+'</td><td>'+cell(x.size)+'</td><td>'+cell(x.meter)+'</td><td>'+cell(x.defect1)+'</td><td>'+cell(x.defect2)+'</td><td>'+cell(x.grind)+'</td><td>'+cell(x.location)+'</td><td>'+cell(x.result)+'</td><td>'+cell([x.remark,x.note].filter(Boolean).join(' • '))+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Tidak ada data yang cocok. Impor file pelacakan baja atau ubah kata pencarian.</div>';
  $('bajaStatus').textContent=all.length?'Menampilkan '+rows.length+' dari '+filtered.length+' baja yang masih perlu diproses. Status XM OK disembunyikan kecuali keterangan masih menyebut MASIH ADA (misalnya D02). Hasil sortir dari '+all.length+' catatan.':'Belum ada data baja yang dimuat.';
 }
-async function loadBajaFile(file){
- const wb=await workbook(file);
- parseBajaTracking(wb,file.name);
- await saveKV('bajaTracking',bajaTracking);
- renderBaja();renderBajaMeeting();renderMeeting();
- $('bajaStatus').textContent='Berhasil membaca '+file.name+'. Data tersimpan dan pembaruan akan disinkronkan ke Firebase bila Anda masuk sebagai Admin.';
- // Upload/perintah pembaruan dari Admin langsung menandai data bersama untuk disinkronkan.
- if(typeof window.__t1CloudNotify==='function')window.__t1CloudNotify();
-}
+async function loadBajaFile(file){const wb=await workbook(file);parseBajaTracking(wb,file.name);await saveKV('bajaTracking',bajaTracking);renderBaja();renderBajaMeeting();$('bajaStatus').textContent='Berhasil membaca '+file.name+'. Data disimpan di database lokal.';}
 $('bajaFileInput').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{await loadBajaFile(f)}catch(err){alert('Gagal membaca file pelacakan baja: '+err.message)}e.target.value=''};
-$('bajaRefreshBtn').onclick=async()=>{try{if(folderHandle){await scanFolder()}else{renderBaja();renderBajaMeeting();renderMeeting();$('bajaStatus').textContent='Tampilan diperbarui dari data terakhir yang sudah dimuat. Untuk memuat isi Excel terbaru, gunakan Impor File Pelacakan Baja.'}}catch(err){$('bajaStatus').textContent='Pembaruan gagal: '+err.message}};
-$('bajaSearch').oninput=renderBaja;
+$('bajaRefreshBtn').onclick=renderBaja;$('bajaSearch').oninput=renderBaja;
 $('bajaAllTab').onclick=()=>{bajaView='ALL';$('bajaAllTab').className='btn';$('bajaLebarTab').className='btn secondary';$('bajaBalokTab').className='btn secondary';renderBaja()};
 $('bajaLebarTab').onclick=()=>{bajaView='BAJA LEBAR';$('bajaAllTab').className='btn secondary';$('bajaLebarTab').className='btn';$('bajaBalokTab').className='btn secondary';renderBaja()};
 $('bajaBalokTab').onclick=()=>{bajaView='BAJA BALOK';$('bajaAllTab').className='btn secondary';$('bajaLebarTab').className='btn secondary';$('bajaBalokTab').className='btn';renderBaja()};
@@ -671,25 +648,9 @@ function latestDailyValue(i,shift){
  if(!row||!Array.isArray(row.days)||!row.days.length)return null;
  return row.days[row.days.length-1];
 }
-// Khusus grafik lingkaran pencapaian harian pada Dashboard utama:
-// selalu baca kolom ke-7 (paling kanan) dari Data 7 Hari Terakhir.
-function dashboardDailyValue(i,shift){
- const row=boardData[i+'-'+shift];
- if(!row||!Array.isArray(row.days)||row.days.length<6)return null;
- // Pada pembacaan sheet T1 yang sekarang, row.days[5] adalah kolom tanggal terakhir (tanggal 16).
- // row.days[6] justru berisi kolom Tren, bukan data tanggal.
- const value=row.days[5];
- if(value===null||value===undefined||value===''||value==='/'||value==='OFF')return null;
- return value;
-}
 function latestAvailableWeekIndex(){
- // Pilih hanya kolom yang header-nya benar-benar M1, M2, M3, M4, atau M5.
- // Ini mencegah kolom tanggal harian (misalnya tanggal 10) terbaca sebagai M5.
- const weekIndexes=(boardMeta.weeks||[])
-  .map((label,index)=>({label:String(label??'').trim(),index}))
-  .filter(x=>/^M[1-5]$/i.test(x.label));
- for(let k=weekIndexes.length-1;k>=0;k--){
-  const w=weekIndexes[k].index;
+ // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
+ for(let w=4;w>=0;w--){
   if(IND.some((it,i)=>shifts.some(sh=>hasIndicatorValue((boardData[i+'-'+sh]?.weeks||[])[w]))))return w;
  }
  return -1;
@@ -699,37 +660,18 @@ function renderPeriodPieSet(containerId,periodLabel,getValue,chartPrefix){
  host.innerHTML=shifts.map(sh=>'<div class="shift-pie-card"><h4>Shift '+sh+'</h4><canvas id="'+chartPrefix+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{const v=getValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
  shifts.forEach(sh=>{
   const available=IND.filter((it,i)=>hasIndicatorValue(getValue(i,sh))).length;
-  const centerText={id:'center'+chartPrefix+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();const cx=(chartArea.left+chartArea.right)/2,cy=(chartArea.top+chartArea.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 14px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
-  charts[chartPrefix+sh]=new Chart($(chartPrefix+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+  const centerText={id:'center'+chartPrefix+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();ctx.font='bold 24px Arial';ctx.fillStyle='#102b46';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2);ctx.restore()}};
+  charts[chartPrefix+sh]=new Chart($(chartPrefix+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
 }
-
-/* Putar hanya cincin grafik; teks tengah dan legenda tetap tegak */
-let t1RingRotation=0,t1RingLast=0;
-function t1AnimateDoughnutRings(ts){
- if(ts-t1RingLast>45){
-  t1RingLast=ts;t1RingRotation=(t1RingRotation+1.35)%360;
-  [charts,meetingCharts].forEach(group=>{
-   if(!group)return;
-   Object.values(group).forEach(ch=>{
-    if(!ch||ch.config?.type!=='doughnut')return;
-    ch.options.rotation=t1RingRotation;
-    ch.update('none');
-   });
-  });
- }
- requestAnimationFrame(t1AnimateDoughnutRings);
-}
-if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(t1AnimateDoughnutRings);
-
 function renderCharts(){
  if(!window.Chart)return;
  Object.values(charts).forEach(c=>c.destroy());charts={};
- $('shiftPieCards').innerHTML=shifts.map(sh=>'<div class="shift-pie-card"><h4>Shift '+sh+'</h4><canvas id="pieShift'+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{let v=dashboardDailyValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
+ $('shiftPieCards').innerHTML=shifts.map(sh=>'<div class="shift-pie-card"><h4>Shift '+sh+'</h4><canvas id="pieShift'+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{let v=latestDailyValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
  shifts.forEach(sh=>{
-  const available=IND.filter((it,i)=>targetMet(i,dashboardDailyValue(i,sh))).length;
-  const centerText={id:'centerText'+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();const cx=(chartArea.left+chartArea.right)/2,cy=(chartArea.top+chartArea.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 14px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
-  charts['pie'+sh]=new Chart($('pieShift'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+  const available=IND.filter((it,i)=>hasIndicatorValue(latestDailyValue(i,sh))).length;
+  const centerText={id:'centerText'+sh,afterDraw(chart){const {ctx,chartArea}=chart;if(!chartArea)return;ctx.save();ctx.font='bold 24px Arial';ctx.fillStyle='#102b46';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',(chartArea.left+chartArea.right)/2,(chartArea.top+chartArea.bottom)/2);ctx.restore()}};
+  charts['pie'+sh]=new Chart($('pieShift'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
  const weekIndex=latestAvailableWeekIndex();
  const weekName=weekIndex>=0?(boardMeta.weeks?.[weekIndex]||('M'+(weekIndex+1))):'Belum ada data mingguan';
@@ -808,36 +750,6 @@ $('empPhoto').onchange=async()=>{
  if(f.size>5*1024*1024){alert('Ukuran foto maksimal 5 MB.');$('empPhoto').value='';return}
  $('empPhotoPreview').src=await readImageFile(f);
 };
-function syncSavedEmployeePlacement(employee){
- const hasPlacement=!!(String(employee.location||'').trim()&&String(employee.shift||'').trim());
- const samePerson=e=>String(e.id)===String(employee.id)||(employee.card&&String(e.card||'')===String(employee.card));
- // Keep the active roster as the source for intentional removals, but refresh
- // an existing placement whenever its master employee record is edited.
- if(activeRoster&&Array.isArray(activeRoster.employees)){
-  const list=cloneRosterEmployees(activeRoster.employees);
-  const index=list.findIndex(samePerson);
-  if(index>=0){
-   if(hasPlacement)list[index]=cloneRosterEmployees([employee])[0];
-   else list.splice(index,1);
-   activeRoster={...activeRoster,employees:list};
-  }else if(hasPlacement){
-   list.push(cloneRosterEmployees([employee])[0]);
-   activeRoster={...activeRoster,employees:list};
-  }
- }
- // Also refresh a person already assigned in any prepared shift.
- Object.keys(preparedRosters||{}).forEach(shift=>{
-  const roster=preparedRosters[shift];
-  if(!roster||!Array.isArray(roster.employees))return;
-  const list=cloneRosterEmployees(roster.employees);
-  const index=list.findIndex(samePerson);
-  if(index>=0){
-   if(hasPlacement)list[index]=cloneRosterEmployees([employee])[0];
-   else list.splice(index,1);
-   preparedRosters[shift]={...roster,employees:list};
-  }
- });
-}
 $('employeeForm').onsubmit=async e=>{
  e.preventDefault();
  const typedName=$('empName').value.trim();
@@ -849,9 +761,6 @@ $('employeeForm').onsubmit=async e=>{
  const obj={id,name:typedName,card:$('empCard').value.trim(),shift:$('empShift').value,role:$('empRole').value.trim(),location:$('empLocation').value,photo};
  await req(store('employees','readwrite').put(obj));
  employees=await req(store('employees').getAll());
- syncSavedEmployeePlacement(obj);
- if(activeRoster)await saveKV('activeRoster',activeRoster);
- if(Object.keys(preparedRosters||{}).length)await saveKV('preparedRosters',preparedRosters);
  fillEmployeeCatalog();clearEmp();renderAll();
 };
 window.editEmployee=id=>{
@@ -990,15 +899,6 @@ function renderBajaMeeting(){
  const dashTarget=$('dashboardBajaTable');if(dashTarget)dashTarget.innerHTML=bajaHtml;
  put('dashboardBajaTotal',rows.length);put('dashboardBajaLebar',rows.filter(x=>x.kind==='BAJA LEBAR').length);put('dashboardBajaBalok',rows.filter(x=>x.kind==='BAJA BALOK').length);put('dashboardBajaSource',bajaTracking.sourceName||'Sumber data belum dimuat');
 }
-function renderMeetingPeriodPieSet(containerId,getValue,prefix){
- const host=$(containerId);if(!host)return;
- host.innerHTML=shifts.map(sh=>'<div class="meeting-chart"><h3>Shift '+sh+'</h3><canvas id="'+prefix+sh+'"></canvas></div>').join('');
- shifts.forEach(sh=>{
-  const available=IND.filter((it,i)=>hasIndicatorValue(getValue(i,sh))).length;
-  const centerText={id:'meetPeriodCenter'+prefix+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 13px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
-  meetingCharts[prefix+sh]=new Chart($(prefix+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1,hoverOffset:10}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1600,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
- });
-}
 function renderMeeting(){
  if(!$('meetingCharts'))return;
  $('meetingDate').textContent=new Date().toLocaleDateString('id-ID',{dateStyle:'full'});
@@ -1006,17 +906,10 @@ function renderMeeting(){
  $('meetingCharts').innerHTML=shifts.map(sh=>'<div class="meeting-chart"><h3>Shift '+sh+'</h3><canvas id="meetingPie'+sh+'"></canvas><div class="shift-values">'+IND.map((it,i)=>{const v=latestDailyValue(i,sh);return '<div class="shift-value"><span>'+esc(it.name)+'</span><strong>'+esc(fmt(v,i))+(v==null?'':' '+(it.unit==='Persen'?'':it.unit))+'</strong></div>'}).join('')+'</div></div>').join('');
  shifts.forEach(sh=>{
   const available=IND.filter((it,i)=>hasIndicatorValue(latestDailyValue(i,sh))).length;
-  const centerText={id:'meetCenter'+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();const cx=(a.left+a.right)/2,cy=(a.top+a.bottom)/2;ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.shadowColor='rgba(22,163,74,.28)';ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;ctx.font='bold 13px Arial';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',cx,cy);ctx.restore()}};
-  meetingCharts[sh]=new Chart($('meetingPie'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1500,easing:'easeOutQuart'},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
+  const centerText={id:'meetCenter'+sh,afterDraw(chart){const a=chart.chartArea;if(!a)return;const ctx=chart.ctx;ctx.save();ctx.font='bold 22px Arial';ctx.fillStyle='#102b46';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(available+'/6',(a.left+a.right)/2,(a.top+a.bottom)/2);ctx.restore()}};
+  meetingCharts[sh]=new Chart($('meetingPie'+sh),{type:'doughnut',data:{labels:['Data tersedia','Data belum tersedia'],datasets:[{data:[available,6-available],backgroundColor:['#287caa','#e5eaf0'],borderWidth:1}]},options:{responsive:true,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' indikator'}}}},plugins:[centerText]});
  });
- const meetingWeekIndex=latestAvailableWeekIndex();
- const meetingWeekName=meetingWeekIndex>=0?(boardMeta.weeks?.[meetingWeekIndex]||('M'+(meetingWeekIndex+1))):'Belum ada data mingguan';
- const mw=$('meetingWeeklyPeriod');if(mw)mw.textContent='Sumber data: '+meetingWeekName+' • minggu terakhir terisi';
- const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: kolom Bulan ini • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
- renderMeetingPeriodPieSet('weeklyMeetingPieCards',(i,sh)=>meetingWeekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[meetingWeekIndex],'meetWeek');
- renderMeetingPeriodPieSet('monthlyMeetingPieCards',(i,sh)=>boardData[i+'-'+sh]?.month??null,'meetMonth');
- renderRotationPlanStatus();
- const rosterSource=activeRoster&&Array.isArray(activeRoster.employees)?activeRoster.employees:employees;
+ const rosterSource=employees;
  const rosterShifts=['A','B','C','R'];
  $('activeRosterLabel').textContent='Data karyawan terbaru • diperbarui otomatis';
  $('rosterUpdatedAt').textContent='Mengikuti data master karyawan. Perubahan lokasi dan shift dari Admin akan langsung ditampilkan setelah tersimpan dan tersinkron.';
@@ -1024,7 +917,7 @@ function renderMeeting(){
  const rosterHtml=rosterLocations.map(loc=>{
   const group=rosterSource.filter(e=>(e.location||'').trim()===loc);
   if(!group.length)return '';
-  const showShift=sh=>{const people=group.filter(e=>e.shift===sh);if(!people.length)return '';return '<div class="roster-shift"><h4>SHIFT '+sh+' <span class="pill">'+people.length+' orang</span></h4>'+people.map(e=>'<div class="person"><img class="roster-photo" src="'+esc(e.photo||employeePlaceholder())+'" alt="Foto '+esc(e.name)+'"><div><strong>'+esc(e.name)+'</strong><span>'+esc(e.role||'Jabatan belum diisi')+'<br>ID Card: '+esc(e.card)+'</span><button type="button" class="btn small secondary roster-remove-btn" data-roster-remove="'+esc(e.id)+'" style="margin-top:6px">Hapus penempatan</button></div></div>').join('')+'</div>';};
+  const showShift=sh=>{const people=group.filter(e=>e.shift===sh);if(!people.length)return '';return '<div class="roster-shift"><h4>SHIFT '+sh+' <span class="pill">'+people.length+' orang</span></h4>'+people.map(e=>'<div class="person"><img class="roster-photo" src="'+esc(e.photo||employeePlaceholder())+'" alt="Foto '+esc(e.name)+'"><div><strong>'+esc(e.name)+'</strong><span>'+esc(e.role||'Jabatan belum diisi')+'<br>ID Card: '+esc(e.card)+'</span></div></div>').join('')+'</div>';};
   const shiftsHtml=rosterShifts.map(showShift).join('');
   const locationTitle=loc==='PENANGGUNG JAWAB'?'PENANGGUNG JAWAB':'Lokasi '+loc;
   return '<div class="location-card"><h3>'+locationTitle+' <span class="pill">'+group.length+' orang</span></h3>'+shiftsHtml+'</div>';
@@ -1034,89 +927,15 @@ function renderMeeting(){
  const sh=$('prepareShift')?.value||'A',prepared=preparedRosters[sh];
  if($('preparedStatus'))$('preparedStatus').textContent='Roster otomatis aktif: data mengikuti master karyawan terbaru.';
  $('historyCount').textContent=rosterHistory.length+' riwayat';
- $('rosterHistoryList').innerHTML=rosterHistory.length?'<table style="min-width:900px"><thead><tr><th>Tanggal & Jam Pergantian</th><th>Shift Sebelumnya</th><th>Shift Berikutnya</th><th>Jumlah Karyawan</th><th>Rincian Lokasi & Personel</th><th>Aksi</th></tr></thead><tbody>'+rosterHistory.slice().reverse().map((h,reverseIndex)=>{const historyIndex=rosterHistory.length-1-reverseIndex;return '<tr><td>'+esc(new Date(h.changedAt).toLocaleString('id-ID'))+'</td><td>'+esc(h.fromShift||'—')+'</td><td>'+esc(h.toShift)+'</td><td>'+(h.employees||[]).length+'</td><td class="name">'+(h.employees||[]).map(e=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><img src="'+esc(e.photo||employeePlaceholder())+'" style="width:34px;height:40px;object-fit:cover;border-radius:5px"><span><b>'+esc(e.name)+'</b> • '+esc(e.card)+'<br>'+esc(e.role||'—')+' • '+esc(e.location||'Tanpa lokasi')+'</span></div>').join('')+'</td><td><button type="button" class="btn secondary" data-history-delete="'+historyIndex+'" style="padding:6px 10px">Hapus</button></td></tr>';}).join('')+'</tbody></table>':'<div class="roster-empty">Belum ada riwayat pergantian shift.</div>';
+ $('rosterHistoryList').innerHTML=rosterHistory.length?'<table style="min-width:800px"><thead><tr><th>Tanggal & Jam Pergantian</th><th>Shift Sebelumnya</th><th>Shift Berikutnya</th><th>Jumlah Karyawan</th><th>Rincian Lokasi & Personel</th></tr></thead><tbody>'+rosterHistory.slice().reverse().map(h=>'<tr><td>'+esc(new Date(h.changedAt).toLocaleString('id-ID'))+'</td><td>'+esc(h.fromShift||'—')+'</td><td>'+esc(h.toShift)+'</td><td>'+h.employees.length+'</td><td class="name">'+h.employees.map(e=>'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><img src="'+esc(e.photo||employeePlaceholder())+'" style="width:34px;height:40px;object-fit:cover;border-radius:5px"><span><b>'+esc(e.name)+'</b> • '+esc(e.card)+'<br>'+esc(e.role||'—')+' • '+esc(e.location||'Tanpa lokasi')+'</span></div>').join('')+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Belum ada riwayat pergantian shift.</div>';
  renderBajaMeeting();
 }
 
 function cloneRosterEmployees(list){return list.map(e=>({id:e.id,name:e.name,card:e.card,shift:e.shift,role:e.role,location:e.location,photo:e.photo||''}));}
-
-async function removeRosterPlacement(employeeId){
- const current=activeRoster&&Array.isArray(activeRoster.employees)?cloneRosterEmployees(activeRoster.employees):cloneRosterEmployees(employees);
- const removed=current.find(e=>String(e.id)===String(employeeId));
- if(!removed)return;
- if(!confirm('Hapus penempatan '+removed.name+' dari tampilan shift aktif? Data master karyawan tidak akan dihapus. Karyawan akan dimasukkan ke persiapan shift berikutnya.'))return;
- const currentShift=String(activeRoster?.shift||removed.shift||'A');
- const nextShift=nextShiftCode(String(removed.shift||currentShift).toUpperCase());
- const remaining=current.filter(e=>String(e.id)!==String(employeeId));
- const nextList=cloneRosterEmployees(preparedRosters[nextShift]?.employees||[]);
- const already=nextList.some(e=>String(e.id)===String(removed.id)||String(e.card)===String(removed.card));
- if(!already)nextList.push({...removed,shift:nextShift});
- preparedRosters[nextShift]={shift:nextShift,employees:nextList,preparedAt:new Date().toISOString(),source:'Penempatan yang dihapus dari shift sebelumnya'};
- rosterHistory.push({changedAt:new Date().toISOString(),fromShift:currentShift,toShift:nextShift,employees:[{...removed,shift:nextShift}],note:'Penempatan dihapus; disiapkan untuk shift berikutnya'});
- activeRoster={...(activeRoster||{}),shift:currentShift,employees:remaining,activatedAt:activeRoster?.activatedAt||new Date().toISOString(),rotation:true};
- await saveKV('activeRoster',activeRoster);
- await saveKV('preparedRosters',preparedRosters);
- await saveKV('rosterHistory',rosterHistory);
- renderMeeting();
- alert(removed.name+' telah dikeluarkan dari penempatan aktif dan dimasukkan ke persiapan Shift '+nextShift+'. Data master tetap tersimpan.');
-}
-$('locationRoster').addEventListener('click',event=>{
- const button=event.target.closest('[data-roster-remove]');
- if(button)removeRosterPlacement(button.getAttribute('data-roster-remove')).catch(error=>{console.error(error);alert('Gagal menghapus penempatan: '+error.message)});
-});
 $('historyToggle').onclick=()=>{const content=$('rosterHistoryContent'),button=$('historyToggle'),expanded=button.getAttribute('aria-expanded')==='true';content.hidden=expanded;button.setAttribute('aria-expanded',String(!expanded));button.firstChild.textContent=expanded?'Lihat riwayat · ':'Tutup riwayat · ';};
-$('rosterHistoryList').addEventListener('click',async event=>{
- const button=event.target.closest('[data-history-delete]');
- if(!button)return;
- const index=Number(button.getAttribute('data-history-delete'));
- if(!Number.isInteger(index)||index<0||index>=rosterHistory.length)return;
- const entry=rosterHistory[index];
- if(!confirm('Hapus satu catatan riwayat pergantian shift ini? Data master karyawan dan penempatan aktif tidak akan dihapus.'))return;
- rosterHistory.splice(index,1);
- try{
-  await saveKV('rosterHistory',rosterHistory);
-  renderMeeting();
-  if(typeof pushCloud==='function'&&currentUser&&currentRole==='admin')await pushCloud();
-  alert('Catatan riwayat berhasil dihapus.');
- }catch(error){
-  console.error(error);
-  alert('Riwayat gagal dihapus: '+(error.message||'periksa koneksi'));
- }
-});
 $('prepareShift').onchange=renderMeeting;
 $('prepareRoster').onclick=async()=>{const sh=$('prepareShift').value,list=employees.filter(e=>e.shift===sh);if(!list.length){alert('Belum ada karyawan pada Shift '+sh+'. Perbarui Data Karyawan terlebih dahulu.');return;}preparedRosters[sh]={shift:sh,employees:cloneRosterEmployees(list),preparedAt:new Date().toISOString()};await saveKV('preparedRosters',preparedRosters);renderMeeting();alert('Persiapan Shift '+sh+' tersimpan. Tampilan shift aktif belum berubah.');};
 $('activateRoster').onclick=async()=>{const sh=$('prepareShift').value,prepared=preparedRosters[sh];if(!prepared||!prepared.employees.length){alert('Simpan persiapan Shift '+sh+' terlebih dahulu sebelum mengaktifkan.');return;}if(!confirm('Aktifkan Shift '+sh+' sekarang? Tampilan rapat akan berubah dan shift aktif sebelumnya disimpan ke riwayat.'))return;if(activeRoster){rosterHistory.push({changedAt:new Date().toISOString(),fromShift:activeRoster.shift||'',toShift:sh,employees:cloneRosterEmployees(activeRoster.employees||[])});await saveKV('rosterHistory',rosterHistory);}activeRoster={shift:sh,employees:cloneRosterEmployees(prepared.employees),activatedAt:new Date().toISOString()};await saveKV('activeRoster',activeRoster);renderMeeting();alert('Shift '+sh+' sekarang aktif. Riwayat shift sebelumnya telah disimpan.');};
-
-function nextShiftCode(code){return code==='A'?'B':code==='B'?'C':code==='C'?'A':code;}
-function formatRotationDate(value){return value?new Date(value).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'—';}
-function renderRotationPlanStatus(){
- const el=$('rotationPlanStatus');if(!el)return;
- if(!shiftRotationPlan){el.textContent='Belum ada jadwal rotasi 8 jam.';return;}
- el.textContent='Rotasi A → B → C → A disiapkan untuk '+shiftRotationPlan.employees.length+' karyawan. Mulai berlaku: '+formatRotationDate(shiftRotationPlan.effectiveAt)+'. Jadwal ini disiapkan lebih awal untuk briefing.';
-}
-async function activateDueRotation(){
- if(!shiftRotationPlan||Date.now()<new Date(shiftRotationPlan.effectiveAt).getTime())return false;
- const plan=shiftRotationPlan;
- if(activeRoster?.employees?.length)rosterHistory.push({changedAt:new Date().toISOString(),fromShift:activeRoster.shift||'Rotasi sebelumnya',toShift:'Rotasi 8 jam',employees:cloneRosterEmployees(activeRoster.employees)});
- activeRoster={shift:'Rotasi 8 jam',employees:cloneRosterEmployees(plan.employees),activatedAt:new Date().toISOString(),rotation:true};
- shiftRotationPlan=null;
- await saveKV('activeRoster',activeRoster);await saveKV('rosterHistory',rosterHistory);await saveKV('shiftRotationPlan',null);
- renderMeeting();
- return true;
-}
-$('prepareRotation8h').onclick=async()=>{
- const field=$('rotationEffectiveAt'),value=field?.value;
- if(!value){alert('Tentukan tanggal dan jam mulai rotasi terlebih dahulu agar jadwal briefing tepat.');return;}
- const effectiveAt=new Date(value).toISOString();
- if(new Date(effectiveAt).getTime()<=Date.now()){alert('Waktu mulai rotasi harus lebih awal dari waktu sekarang? Pilih waktu yang akan datang.');return;}
- if(!employees.length){alert('Data karyawan belum tersedia.');return;}
- const rotated=employees.map(e=>({...e,shift:nextShiftCode(String(e.shift||'').toUpperCase())}));
- shiftRotationPlan={effectiveAt,employees:cloneRosterEmployees(rotated),createdAt:new Date().toISOString(),cycle:'A-B-C-A',hoursPerShift:8};
- await saveKV('shiftRotationPlan',shiftRotationPlan);
- renderRotationPlanStatus();
- alert('Jadwal rotasi 8 jam berhasil disiapkan. Penempatan aktif belum berubah; rotasi akan berlaku pada waktu yang ditentukan.');
-};
-setInterval(()=>{activateDueRotation().catch(err=>console.error('Aktivasi rotasi shift gagal',err));},15000);
 let meetingSlideIndex=0;
 function showMeetingSlide(index){
  const slides=[...document.querySelectorAll('#meeting .meeting-slide')];
@@ -1164,34 +983,13 @@ window.__T1={
   try{
    const replace=(name,items)=>new Promise((resolve,reject)=>{const tx=db.transaction(name,'readwrite'),os=tx.objectStore(name);os.clear();(items||[]).forEach(item=>os.put(item));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Gagal memperbarui database lokal'))});
    const savedFolderHandle=await getKV('folderHandle');
-   // Preserve employee records and photos locally, then merge cloud employee master data.
-   const localEmployees=await req(store('employees').getAll());
-   const mergedEmployees=new Map();
-   [...localEmployees,...(snapshot.employees||[])].forEach(item=>{
-    const card=String(item.card||'').trim(),key=card||String(item.id);
-    const previous=mergedEmployees.get(key)||{};
-    mergedEmployees.set(key,{...previous,...item,photo:item.photo||previous.photo||''});
-   });
-   const allEmployees=[...mergedEmployees.values()];
-   const employeeById=new Map(),employeeByCard=new Map();
-   allEmployees.forEach(e=>{if(e.id!=null)employeeById.set(String(e.id),e);if(e.card)employeeByCard.set(String(e.card).trim(),e);});
-   const hydrateRoster=value=>{
-    if(Array.isArray(value))return value.map(hydrateRoster);
-    if(value&&typeof value==='object'){
-     const out={};for(const [key,item] of Object.entries(value))out[key]=hydrateRoster(item);
-     if(('card'in out||'id'in out)&&!out.photo){const match=(out.card&&employeeByCard.get(String(out.card).trim()))||(out.id!=null&&employeeById.get(String(out.id)));if(match?.photo)out.photo=match.photo;}
-     return out;
-    }
-    return value;
-   };
-   const hydratedKv=(snapshot.kv||[]).filter(x=>x.key!=='folderHandle').map(item=>({key:item.key,value:['activeRoster','preparedRosters','rosterHistory'].includes(String(item.key))?hydrateRoster(item.value):item.value}));
-   await replace('kv',hydratedKv);
+   await replace('kv',(snapshot.kv||[]).filter(x=>x.key!=='folderHandle'));
    if(savedFolderHandle)await req(store('kv','readwrite').put({key:'folderHandle',value:savedFolderHandle}));
-   await replace('employees',allEmployees);
+   await replace('employees',snapshot.employees||[]);
    await replace('manual',snapshot.manual||[]);
    employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());
    boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;
-   renderAll();renderBaja();renderBajaMeeting();renderMeeting();
+   renderAll();renderBaja();renderMeeting();
   } finally {window.__t1ApplyingCloud=false}
  }
 };
@@ -1213,43 +1011,7 @@ function setSignedIn(user){currentUser=user||null;$('provisionEmployeeAccounts')
 function paths(){const root=`dashboardT1/${adminUid}`;return {root,meta:doc(firestore,root,'meta','main'),kv:collection(firestore,root,'kv'),employees:collection(firestore,root,'employees'),manual:collection(firestore,root,'manual')}}
 async function commitInChunks(ops){for(let i=0;i<ops.length;i+=450){const batch=writeBatch(firestore);ops.slice(i,i+450).forEach(op=>op(batch));await batch.commit()}}
 async function publishPublicSnapshot(){if(!currentUser||currentRole!=='admin')return;const safe=await window.__T1.exportPublicSnapshot();await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js').then(async ({setDoc})=>{await setDoc(doc(firestore,'publicDashboard','current'),{...safe,publishedAt:serverTimestamp(),publisherUid:ADMIN_UID});});}
-function rosterWithoutPhotos(value){
- if(Array.isArray(value))return value.map(rosterWithoutPhotos);
- if(value&&typeof value==='object'){
-  const out={};
-  for(const [key,item] of Object.entries(value)){
-   if(key==='photo'||key==='photoData'||key==='photoUrlData')continue;
-   out[key]=rosterWithoutPhotos(item);
-  }
-  return out;
- }
- return value;
-}
-async function pushCloud(){
- if(!currentUser||currentRole!=='admin'||syncBusy)return;
- syncBusy=true;
- try{
-  await window.__T1_READY;
-  const snap=await window.__T1.exportSnapshot(),p=paths();
-  const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);
-  const ops=[],kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));
-  for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));
-  for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));
-  for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));
-  for(const item of snap.kv){
-   // Roster snapshots can contain many embedded employee photos and exceed Firestore's 1 MiB document limit.
-   // Photos remain in employee master documents; only roster metadata is stored in these KV documents.
-   const value=['activeRoster','preparedRosters','rosterHistory'].includes(String(item.key))?rosterWithoutPhotos(item.value):item.value;
-   ops.push(b=>b.set(doc(p.kv,String(item.key)),{value}));
-  }
-  for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));
-  for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));
-  ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));
-  await commitInChunks(ops);await publishPublicSnapshot();localPending=false;
-  status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));
- }catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}
- finally{syncBusy=false}
-}
+async function pushCloud(){if(!currentUser||currentRole!=='admin'||syncBusy)return;syncBusy=true;try{await window.__T1_READY;const snap=await window.__T1.exportSnapshot(),p=paths();const [oldKv,oldEmp,oldManual]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const ops=[];const kvIds=new Set(snap.kv.map(x=>String(x.key))),empIds=new Set(snap.employees.map(x=>String(x.id))),manualIds=new Set(snap.manual.map(x=>String(x.id)));for(const d of oldKv.docs)if(!kvIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldEmp.docs)if(!empIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const d of oldManual.docs)if(!manualIds.has(d.id))ops.push(b=>b.delete(d.ref));for(const item of snap.kv)ops.push(b=>b.set(doc(p.kv,String(item.key)),{value:item.value}));for(const item of snap.employees)ops.push(b=>b.set(doc(p.employees,String(item.id)),item));for(const item of snap.manual)ops.push(b=>b.set(doc(p.manual,String(item.id)),item));ops.push(b=>b.set(p.meta,{initialized:true,updatedAt:serverTimestamp(),ownerUid:ADMIN_UID}));await commitInChunks(ops);await publishPublicSnapshot();localPending=false;status('Tersinkron ke Firebase • '+new Date().toLocaleTimeString('id-ID'));}catch(e){console.error(e);status('Sinkronisasi gagal: '+(e.message||e.code||'periksa koneksi dan Firestore Rules'),true)}finally{syncBusy=false}}
 async function pullCloud(){if(!currentUser)return;await window.__T1_READY;const p=paths(),meta=await getDoc(p.meta);if(!meta.exists()){if(currentRole==='admin'){await pushCloud();return}throw new Error('Database Admin belum memiliki data. Minta Admin melakukan sinkronisasi.')}status('Mengambil data terbaru dari database Admin…');const [kvDocs,empDocs,manualDocs]=await Promise.all([getDocs(p.kv),getDocs(p.employees),getDocs(p.manual)]);const snapshot={kv:kvDocs.docs.map(d=>({key:d.id,value:d.data().value})),employees:empDocs.docs.map(d=>d.data()),manual:manualDocs.docs.map(d=>d.data())};await window.__T1.importSnapshot(snapshot);status('Data terbaru berhasil dimuat • '+new Date().toLocaleTimeString('id-ID'))}
 function schedulePush(){if(!currentUser||currentRole!=='admin'||window.__t1ApplyingCloud)return;localPending=true;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,1800)}
 window.__t1CloudNotify=schedulePush;
@@ -1265,328 +1027,4 @@ onAuthStateChanged(auth,async user=>{if(!user){currentRole=null;adminUid=ADMIN_U
 );
 $('saveEmployeePassword').addEventListener('click',async()=>{const a=$('newEmployeePassword').value,b=$('confirmEmployeePassword').value,el=$('passwordChangeStatus');if(a.length<6){el.textContent='Password minimal 6 karakter.';return;}if(a!==b){el.textContent='Konfirmasi password tidak sama.';return;}if(!auth.currentUser){el.textContent='Sesi login berakhir. Silakan login kembali.';return;}const btn=$('saveEmployeePassword');btn.disabled=true;el.textContent='Menyimpan password…';try{await updatePassword(auth.currentUser,a);await completeEmployeePasswordChange();await auth.currentUser.getIdToken(true);const refreshed=await auth.currentUser.getIdTokenResult(true);if(refreshed.claims.mustChangePassword===true)throw new Error('Status password belum diperbarui oleh server. Hubungi Admin.');$('loginButton').disabled=false;setSignedIn(auth.currentUser);await window.__T1_READY;await pullCloud();window.__t1CloudNotify=schedulePush;el.textContent='Password berhasil diperbarui. Dashboard siap digunakan.';}catch(err){console.error(err);el.textContent='Gagal menyelesaikan perubahan: '+(err.message||err.code||'coba kembali');}finally{btn.disabled=false;}});
 setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)pushCloud();else if(!syncBusy)pullCloud().catch(e=>status('Gagal mengambil pembaruan: '+e.message,true));},60000);
-</script>
-<script id="t1-bilingual-layer">
-(()=> {
- const dict={
- "Dashboard T1 — Tampilan Publik":"T1仪表板 — 公共视图","• Data ringkasan operasional saja":"• 仅显示运营摘要",
- "⛶ Presentasi Layar Penuh":"⛶ 全屏演示","Login Administrator":"管理员登录","Dashboard Rapat T1":"T1会议仪表板",
- "Admin masuk dengan email. Karyawan masuk menggunakan nomor ID Card.":"管理员使用邮箱登录。员工使用工卡编号登录。",
- "Email Admin / ID Card Karyawan":"管理员邮箱 / 员工工卡编号","Email atau nomor ID Card":"邮箱或工卡编号",
- "Password":"密码","Password Firebase":"Firebase密码","Masuk ke Dashboard":"进入仪表板","Lihat Dashboard Publik":"查看公共仪表板",
- "Ganti Password Pertama Kali":"首次修改密码","Untuk keamanan akun, buat password baru sebelum membuka dashboard.":"为保障账户安全，请先设置新密码再打开仪表板。",
- "Password baru (minimal 6 karakter)":"新密码（至少6个字符）","Ulangi password baru":"再次输入新密码","Simpan Password Baru":"保存新密码",
- "PAPAN PELAPORAN EVALUASI RAPAT T1":"T1会议评估报告看板","SISTEM MONITORING":"监控系统","Firebase terhubung":"Firebase已连接",
- "Sinkronkan sekarang":"立即同步","Keluar":"退出","Dashboard":"仪表板","Baja Perlu Diproses":"待处理钢材",
- "Data Karyawan":"员工资料","Input Manual":"手动录入","File & Pengaturan":"文件与设置","Mode Rapat T1":"T1会议模式",
- "⛶ Mode Presentasi":"⛶ 演示模式","⬆ Impor 2 File Excel":"⬆ 导入两个Excel文件","↻ Perbarui data":"↻ 更新数据",
- "Ekspor laporan Excel":"导出Excel报告","Database lokal aktif":"本地数据库已启用",
- "Ringkasan indikator & hasil pemeriksaan baja":"指标摘要与钢材检查结果","Jumlah indikator":"指标数量",
- "Kelompok pemantauan":"监控组","Total baris shift":"班次总行数","Karyawan terdaftar":"已登记员工",
- "Daftar personel aktif":"在岗人员名单","Ringkasan Hasil Pemeriksaan Baja":"钢材检查结果摘要",
- "Belum diperbarui":"尚未更新","Total perlu diproses":"待处理总数","Baja Lebar":"宽钢材","Baja Balok":"方钢",
- "Grafik Lingkaran Pencapaian per Shift":"各班次完成率圆环图","Grafik Lingkaran Mingguan dan Bulanan":"每周与每月完成率圆环图",
- "Pencapaian Mingguan":"每周完成率","Pencapaian Bulanan":"每月完成率","Penempatan Karyawan per Lokasi":"各地点员工安排",
- "Mengikuti data karyawan terbaru yang disimpan Admin.":"根据管理员保存的最新员工资料显示。",
- "Daftar mengikuti data pemeriksaan baja terbaru.":"列表根据最新钢材检查数据更新。",
- "Tabel Papan Pelaporan T1":"T1报告看板表格","Database Karyawan":"员工数据库",
- "Tambahkan, ubah, atau hapus personel. Data disimpan di komputer ini.":"添加、修改或删除员工。数据保存在此设备中。",
- "Nama karyawan":"员工姓名","ID Card":"工卡编号","Shift":"班次","Jabatan":"职位","Lokasi tugas":"工作地点",
- "Pilih lokasi":"选择地点","Foto karyawan":"员工照片","Simpan karyawan":"保存员工","Bersihkan":"清空",
- "Unduh katalog Excel":"下载Excel目录","Impor Excel / CSV":"导入Excel / CSV","Daftar Karyawan":"员工列表",
- "Input Indikator Manual":"手动录入指标","Tanggal":"日期","Indikator":"指标","Pelanggaran":"违规",
- "Tingkat Kehadiran":"出勤率","Ekspor":"导出","Billet Balok":"方坯","Nilai":"数值",
- "Simpan data manual":"保存手动数据","Riwayat Input Manual":"手动录入记录",
- "MODE PRESENTASI RAPAT T1 INSPEKSI BILLET - GP":"T1钢坯检查会议演示模式 - GP",
- "Ringkasan indikator, grafik pencapaian, dan personel yang bertugas di setiap lokasi.":"指标摘要、完成率图表及各地点在岗人员。",
- "Kembali ke dashboard":"返回仪表板","RINGKASAN & GRAFIK KINERJA":"绩效摘要与图表",
- "KINERJA OPERASIONAL":"运营绩效","PENCAPAIAN MINGGUAN":"每周完成情况","PENCAPAIAN BULANAN":"每月完成情况",
- "PERSONEL BERTUGAS":"在岗人员","Penempatan karyawan berdasarkan shift dan lokasi kerja.":"按班次和工作地点安排员工。",
- "Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.":"仅显示有员工在岗的地点和班次。",
- "BAJA PERLU DIPROSES":"待处理钢材","MONITORING BAJA":"钢材监控",
- "Total Baja Perlu Diproses":"待处理钢材总数","Pembaruan Data":"数据更新","Belum ada":"暂无",
- "Daftar baja yang masih perlu diproses":"仍需处理的钢材列表","‹ Sebelumnya":"‹ 上一页","Berikutnya ›":"下一页 ›",
- "Panduan Penggunaan":"使用指南","Catatan penting:":"重要提示：","BAJA YANG PERLU DIPROSES":"需要处理的钢材",
- "Belum ada data":"暂无数据","⬆ Impor File Pelacakan Baja":"⬆ 导入钢材跟踪文件","↻ Perbarui tampilan":"↻ 刷新显示",
- "Sumber belum dimuat":"尚未加载数据源","Semua Baja":"全部钢材","Pilih file pelacakan baja atau hubungkan folder lokal melalui menu File & Pengaturan.":"请选择钢材跟踪文件，或通过“文件与设置”菜单连接本地文件夹。",
- "Nama karyawan (opsional)":"员工姓名（可选）","Keterangan / alasan":"说明 / 原因","Simpan":"保存","Hapus":"删除","Edit":"编辑",
- "Cari nomor tungku, pelanggan, lokasi, ukuran...":"搜索炉号、客户、地点、尺寸...",
- "Sumber data: M3 (minggu terakhir yang terisi)":"数据来源：M3（最近一个有数据的星期）",
- "Sumber data: kolom Bulan ini":"数据来源：本月列",
- "kolom Bulan ini":"本月列",
- "Data tersedia":"有数据",
- "Data belum tersedia":"暂无数据",
- "Tepat Waktu Pelaporan Abnormal Kualitas":"质量异常报告及时率",
- "Tepat Waktu Pelaporan":"报告及时率",
- "Abnormal Kualitas":"质量异常",
- "Penerimaan Stokfile":"库存文件接收率",
- "Belum ada karyawan yang dijadwalkan bertugas.":"暂无员工排班。",
- "Otomatis":"自动",
- "Total Perlu Diproses":"待处理总数",
- "Jam Inspeksi":"检查时间",
- "Grup":"组别",
- "No. Tungku":"炉号",
- "Pelanggan":"客户",
- "Ukuran":"尺寸",
- "Meter":"米数",
- "Defect 1":"缺陷1",
- "Defect 2":"缺陷2",
- "Defect1":"缺陷1",
- "Defect2":"缺陷2",
- "Jenis":"类型",
- "Lokasi":"地点",
- "Shift A":"A班",
- "Shift B":"B班",
- "Shift C":"C班",
- "Jumlah":"数量",
- "Batang":"支",
- "Kali":"次",
- "Setiap Shift":"各班次",
- "Setiap lokasi":"各地点",
- "员工":"员工",
- "Persentase":"百分比",
- "出勤率":"出勤率",
- "Penempatan Karyawan":"员工安排",
- "各地点员工安排":"各地点员工安排",
- "Daftar baja yang masih perlu diproses":"仍需处理的钢材清单",
- "Pelacakan Baja":"钢材跟踪",
- "BAJA LEBAR":"宽钢材",
- "BAJA BALOK":"方钢",
- "Hasil Pengolahan":"处理结果",
- "Keterangan":"说明",
- "Potong":"切割",
- "DIPISAH":"已分开",
- "DIPISAHKAN":"已分开",
- "MASIH ADA":"仍有",
- "DIPISAH/DIPOTONG ULANG":"分开／重新切割",
- "DIPISAH • PERLU DITINDIS":"已分开 • 需要压平",
- "DIPISAH • GERINDA MESIN":"已分开 • 机器打磨",
- "Ketuk untuk melihat tabel lengkap":"点击查看完整表格",
- "Dashboard T1 Inspeksi Billet - GP • Database lokal + sinkronisasi Firebase":"T1钢坯检查仪表板 - GP • 本地数据库 + Firebase同步",
- "Update:":"更新：",
-
- "Grafik mingguan otomatis memakai minggu terakhir yang memiliki data (M1-M5). Grafik bulanan hanya memakai data bulan ini.":"每周图表自动使用最近一个有数据的星期（M1-M5）。月度图表仅使用本月数据。",
- "Grafik mingguan otomatis memakai minggu terakhir yang memiliki data (M1-M5).":"每周图表自动使用最近一个有数据的星期（M1-M5）。",
- "Grafik bulanan hanya memakai data bulan ini.":"月度图表仅使用本月数据。",
- "Sumber data: kolom Bulan ini · Desember 2026":"数据来源：本月列 · 2026年12月",
- "Data tersedia":"有数据",
- "Data belum tersedia":"暂无数据",
- "Persentase":"百分比",
- "Kasus":"案例",
- "Batang":"支",
- "Kali":"次",
- "Hubungkan Folder Excel di Komputer":"连接电脑中的Excel文件夹",
- "Pilih folder tempat file Excel disimpan. Aplikasi memeriksa perubahan setiap 2 jam selama halaman tetap terbuka. Pilih folder yang berisi kedua file sumber atau pilih folder masing-masing.":"选择保存Excel文件的文件夹。页面保持打开时，应用每2小时检查一次更新。请选择同时包含两个数据源文件的文件夹，或分别选择各自的文件夹。",
- "Pilih folder data Excel":"选择Excel数据文件夹",
- "Periksa folder sekarang":"立即检查文件夹",
- "Aktifkan pemeriksaan 2 jam":"启用每2小时检查",
- "Folder tersimpan:":"已保存文件夹：",
- "tekan Periksa folder sekarang untuk membaca.":"点击“立即检查文件夹”以读取数据。",
- "Gunakan untuk Pelanggaran dan Tepat Waktu Pelaporan Abnormal Kualitas. Nilai indikator lain juga dapat dikoreksi manual.":"用于记录违规和质量异常报告及时率。其他指标数值也可以手动修正。",
- "Nama karyawan (opsional)":"员工姓名（选填）",
- "Catatan kejadian / tindakan":"事件／处理措施记录",
- "Ketik nama karyawan dari katalog":"从员工目录输入姓名",
- "Ketik nama; data ID Card, jabatan, shift, lokasi, dan foto akan terisi otomatis jika cocok dengan katalog.":"输入姓名；如果与目录匹配，工卡编号、职位、班次、地点和照片将自动填写。",
- "Terisi dari katalog":"从目录自动填写",
- "Simpan data manual":"保存手动数据",
- "Hapus semua riwayat":"删除所有记录",
- "Database Karyawan":"员工数据库",
- "Tambahkan, ubah atau hapus karyawan. Data tersimpan di perangkat ini.":"添加、修改或删除员工。数据保存在此设备中。",
- "Ketik nama karyawan...":"输入员工姓名...",
- "Nomor ID Card":"工卡编号",
- "Contoh: Inspector":"例如：检查员",
- "Foto karyawan tampil di atas nama karyawan.":"员工照片显示在员工姓名上方。",
- "Pratinjau foto":"照片预览",
- "Simpan karyawan":"保存员工",
- "Bersihkan":"清空",
- "Unduh katalog Excel":"下载Excel目录",
- "Impor Excel / CSV":"导入Excel / CSV",
- "Buat Akun Firebase dari ID Card":"根据工卡编号创建Firebase账户",
- "Impor mendukung foto yang tertanam di sel Excel melalui DISPIMG, serta tautan foto langsung. Kolom: Nama Karyawan, ID Card, Shift (A/B/C), Jabatan, Lokasi (PENANGGUNG JAWAB/K1/K2/K3/G6/G7/G8/G9/Q1/3F), Foto Karyawan.":"导入支持Excel单元格中通过DISPIMG嵌入的照片，以及直接照片链接。字段包括：员工姓名、工卡编号、班次（A/B/C）、职位、地点（PENANGGUNG JAWAB/K1/K2/K3/G6/G7/G8/G9/Q1/3F）和员工照片。",
- "Cari nama / ID Card / jabatan":"搜索姓名／工卡编号／职位",
- "Hanya menampilkan baja dengan Keterangan DIPISAH atau DIPISAHKAN yang masih perlu diproses.":"仅显示说明为DIPISAH或DIPISAHKAN且仍需处理的钢材。",
- "Impor file pelacakan baja":"导入钢材跟踪文件",
- "Total baja perlu diproses":"待处理钢材总数",
- "Belum ada hasil pengolahan":"尚无处理结果",
- "Sudah ada hasil pengolahan":"已有处理结果",
- "Perlu ditindaklanjuti":"需要跟进",
- "Status hasil tercatat":"已记录处理状态",
- "Semua Baja":"全部钢材",
- "Lebar":"宽钢",
- "Balok":"方钢",
- "Menampilkan":"正在显示",
- "dari":"共",
- "baja yang masih perlu diproses.":"条仍需处理的钢材。",
- "Status XM OK disembunyikan kecuali keterangan masih menyebut MASIH ADA (misalnya D02).":"除非说明中仍注明“仍有”（例如D02），否则隐藏XM OK状态。",
- "Hasil sortir dari":"筛选结果来自",
- "Jenis":"类型",
- "Jam Inspeksi":"检查时间",
- "Grup":"组别",
- "No. Gabungan":"组合编号",
- "Pelanggan":"客户",
- "Ukuran":"尺寸",
- "Meter":"米数",
- "Defect1":"缺陷1",
- "Defect2":"缺陷2",
- "Pembaruan file lokal":"本地文件更新",
- "Jika file pelacakan baja disimpan di folder yang sudah dihubungkan pada menu File & Pengaturan, aplikasi akan membaca ulang file ini saat pemeriksaan folder berjalan.":"如果钢材跟踪文件保存在“文件与设置”菜单中已连接的文件夹里，应用将在文件夹检查时重新读取该文件。",
- "Browser harus tetap terbuka dan izin folder harus aktif. Gunakan tombol Periksa folder sekarang untuk memuat perubahan tanpa menunggu jadwal berikutnya.":"浏览器必须保持打开，文件夹访问权限必须有效。点击“立即检查文件夹”按钮，无需等待下一次定时检查即可加载更新。",
- "Ekspor":"导出",
- "Ekspor laporan Excel":"导出Excel报告",
- "Ekspor hasil dashboard menjadi file Excel untuk laporan rapat.":"将仪表板结果导出为Excel文件，用于会议报告。",
- "Keluar":"退出",
- "Update:":"更新：",
- "Baja Ekspor":"出口",
- "BAJA EKSPOR":"出口",
- "Baja ekspor":"出口",
- "Ekspor":"出口",
-
- "QUALITY MONITORING • BILLET - GP":"质量监控 • 钢坯 - GP",
- "Dashboard monitoring • Shift A / B / C • Pembaruan Excel lokal • Data karyawan":"监控仪表板 • A / B / C班 • 本地Excel更新 • 员工资料",
- "Mode karyawan — hanya dapat melihat data. Perubahan data hanya dapat dilakukan Admin.":"员工模式 — 仅可查看数据。只有管理员可以修改数据。",
- "Impor file PERSENTASE KARYAWAN.xlsx dan TOTAL SEMUA TITIK..xlsx untuk memuat data sumber.":"导入 PERSENTASE KARYAWAN.xlsx 和 TOTAL SEMUA TITIK..xlsx 文件以加载数据源。",
- "File dibaca langsung di komputer. Untuk sinkron otomatis, pilih folder pada menu File & Pengaturan. Browser harus tetap terbuka dan izin folder harus aktif.":"文件直接在电脑上读取。如需自动同步，请在“文件与设置”菜单中选择文件夹。浏览器必须保持打开，并启用文件夹访问权限。",
- "Ketuk untuk menampilkan / menyembunyikan":"点击以显示／隐藏",
- "Shift A, B, dan C":"A班、B班和C班",
- "Data indikator tersedia":"可用指标数据",
- "Dari total 18 data shift":"共18条班次数据",
- "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan。":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
- "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan.":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
- "Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.":"每个圆环显示达到目标的指标数量。各项指标的实际数值显示在图表下方。",
- "Grafik mingguan otomatis memakai minggu terakhir yang memiliki data (M1–M5). Grafik bulanan hanya memakai data bulan ini.":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
- "Minggu terbaru yang tersedia":"最近一个有数据的星期",
- "Bulan berjalan":"本月",
- "Sumber data belum dimuat":"数据源尚未加载",
- "Format mengikuti gambar acuan. Nilai manual dapat diedit melalui menu Input Manual.":"格式按照参考图片。手动数值可通过“手动录入”菜单修改。",
- "Tambahkan, ubah, atau hapus personel. Data disimpan di komputer ini.":"添加、修改或删除员工。数据保存在此电脑中。",
- "Ketik nama dari katalog; ID Card, shift, jabatan, lokasi, dan foto akan terisi otomatis.":"从目录输入姓名；工卡编号、班次、职位、地点和照片将自动填写。",
- "Foto akan tampil di atas nama karyawan.":"员工照片将显示在姓名上方。",
- "Gunakan untuk Pelanggaran dan Tepat Waktu Pelaporan Abnormal Kualitas. Nilai indikator lain juga dapat dikoreksi manual.":"用于记录违规和质量异常报告及时率。其他指标数值也可以手动修正。",
- "ID Card (otomatis)":"工卡编号（自动）",
- "Jabatan (otomatis)":"职位（自动）",
- "Lokasi (otomatis)":"地点（自动）",
- "Ringkasan indikator, grafik pencapaian, dan personel yang bertugas di setiap lokasi.":"指标摘要、完成率图表以及各地点的在岗员工。",
- "⛶ Mulai Presentasi Layar Penuh":"⛶ 开始全屏演示",
- "SLIDE 1 / 3":"幻灯片 1 / 3",
- "Indikator utama dan pencapaian Shift A, B, dan C.":"A班、B班和C班的主要指标及完成情况。",
- "Ringkasan indikator harian untuk Shift A, B, dan C.":"A班、B班和C班的每日指标摘要。",
- "Grafik Mingguan":"每周图表",
- "Minggu terakhir yang memiliki data (M1–M5).":"最近一个有数据的星期（M1–M5）。",
- "Grafik Bulanan":"月度图表",
- "Data bulan berjalan.":"本月数据。",
- "SLIDE 2 / 3":"幻灯片 2 / 3",
- "Penempatan karyawan berdasarkan shift dan lokasi kerja.":"根据班次和工作地点安排员工。",
- "Hanya lokasi dan shift yang memiliki karyawan bertugas yang ditampilkan.":"仅显示有员工在岗的地点和班次。",
- "Tampilan awal: seluruh data karyawan":"初始显示：全部员工资料",
- "Belum ada aktivasi shift.":"尚未启用班次。",
- "Siapkan shift:":"准备班次：",
- "Simpan persiapan":"保存准备",
- "AKTIFKAN SHIFT BARU":"启用新班次",
- "Belum ada data persiapan shift.":"暂无班次准备数据。",
- "Riwayat Pergantian Shift":"班次更换记录",
- "Lihat riwayat ·":"查看记录 ·",
- "riwayat":"条记录",
- "SLIDE 3 / 3":"幻灯片 3 / 3",
- "Data mengikuti menu Baja Perlu Diproses secara otomatis.":"数据自动同步“待处理钢材”菜单。",
- "Data langsung mengikuti menu Baja Perlu Diproses. Setiap impor atau pembaruan file akan memperbarui bagian ini secara otomatis.":"数据直接同步“待处理钢材”菜单。每次导入或更新文件时，此部分都会自动更新。",
- "‹ Sebelumnya":"‹ 上一页",
- "Slide 1 dari 3":"第1页，共3页",
- "Berikutnya ›":"下一页 ›",
- "Pilih folder tempat file Excel disimpan. Aplikasi memeriksa perubahan setiap 2 jam selama halaman tetap terbuka. Pilih folder yang berisi kedua file sumber atau pilih folder masing-masing.":"选择保存Excel文件的文件夹。页面保持打开时，应用每2小时检查一次更新。请选择同时包含两个数据源文件的文件夹，或分别选择各自的文件夹。",
- "Folder belum dipilih. Gunakan Chrome atau Edge desktop melalui HTTPS (misalnya domain Vercel).":"尚未选择文件夹。请通过HTTPS使用桌面版Chrome或Edge（例如Vercel域名）。",
- "Panduan Penggunaan":"使用说明",
- "Impor kedua file Excel melalui tombol di Dashboard.":"通过仪表板上的按钮导入两个Excel文件。",
- "Tambahkan nama karyawan, ID Card, shift, dan jabatan di Data Karyawan.":"在“员工资料”中添加员工姓名、工卡编号、班次和职位。",
- "Catat pelanggaran dan pelaporan tepat waktu melalui Input Manual.":"通过“手动录入”记录违规和及时报告情况。",
- "Untuk pembacaan folder otomatis, pilih folder Excel di bagian ini.":"如需自动读取文件夹，请在此处选择Excel文件夹。",
- "Jika Excel diganti atau diperbarui, aplikasi membaca ulang saat pemeriksaan berikutnya. Anda juga dapat menekan Periksa folder sekarang.":"如果Excel文件被替换或更新，应用会在下次检查时重新读取。您也可以点击“立即检查文件夹”。",
- "Ekspor hasil dashboard menjadi file Excel untuk laporan rapat.":"将仪表板结果导出为Excel文件，用于会议报告。",
- "Catatan penting:":"重要提示：",
- "karena aplikasi berjalan di browser tanpa server lokal, browser tidak dapat memantau disk saat aplikasi ditutup. Pemeriksaan otomatis berjalan ketika halaman terbuka. Data dashboard dan daftar karyawan tersimpan di IndexedDB browser pada komputer tersebut, bukan tersinkron antarperangkat.":"由于应用在浏览器中运行且没有本地服务器，应用关闭时浏览器无法监控磁盘。页面打开时才会自动检查。仪表板数据和员工名单保存在该电脑浏览器的IndexedDB中，不会在设备之间同步。",
- "BAJA YANG PERLU DIPROSES":"待处理钢材",
- "Hanya menampilkan baja dengan Keterangan DIPISAH atau DIPISAHKAN yang masih perlu diproses.":"仅显示说明为DIPISAH或DIPISAHKAN且仍需处理的钢材。",
- "⬆ Impor File Pelacakan Baja":"⬆ 导入钢材跟踪文件",
- "↻ Perbarui tampilan":"↻ 刷新显示",
- "Total baja perlu diproses":"待处理钢材总数",
- "Baja Lebar + Baja Balok":"宽钢材 + 方钢",
- "Belum ada hasil pengolahan":"尚无处理结果",
- "Perlu ditindaklanjuti":"需要跟进",
- "Sudah ada hasil pengolahan":"已有处理结果",
- "Status hasil tercatat":"已记录处理状态",
- "Pilih file pelacakan baja atau hubungkan folder lokal melalui menu File & Pengaturan.":"请选择钢材跟踪文件，或通过“文件与设置”菜单连接本地文件夹。",
- "Jika file pelacakan baja disimpan di folder yang sudah dihubungkan pada menu File & Pengaturan, aplikasi akan membaca ulang file ini saat pemeriksaan folder berjalan. Browser harus tetap terbuka dan izin folder harus aktif. Gunakan tombol Periksa folder sekarang untuk memuat perubahan tanpa menunggu jadwal berikutnya.":"如果钢材跟踪文件保存在“文件与设置”菜单中已连接的文件夹内，应用会在检查文件夹时重新读取该文件。浏览器必须保持打开并启用文件夹访问权限。点击“立即检查文件夹”即可加载更新，无需等待下一次定时检查。",
- "Logo perusahaan T1 dan QM":"T1和QM公司标志",
- "Ganti bahasa":"切换语言",
- "Pratinjau foto karyawan":"员工照片预览",
- "Cari nama / ID Card / jabatan / lokasi":"搜索姓名／工卡编号／职位／地点",
- "Masukkan angka":"请输入数字",
- "Slide 1: Ringkasan dan grafik":"幻灯片1：摘要和图表",
- "Slide 2: Personel bertugas":"幻灯片2：在岗员工",
- "Slide 3: Baja perlu diproses":"幻灯片3：待处理钢材",
- "Ekspor laporan Excel":"导出Excel报告",
- "Database lokal aktif":"本地数据库已启用",
- "Admin masuk dengan email. Karyawan masuk menggunakan nomor ID Card.":"管理员使用邮箱登录。员工使用工卡编号登录。",
- "Email Admin / ID Card Karyawan":"管理员邮箱／员工工卡编号",
- "Email atau nomor ID Card":"邮箱或工卡编号",
- "Password baru (minimal 6 karakter)":"新密码（至少6个字符）",
- "Ulangi password baru":"再次输入新密码",
- "Total perlu diproses":"待处理总数",
- "Baja Ekspor":"出口",
- "BAJA EKSPOR":"出口",
- "Baja ekspor":"出口",
-
- "Data tersedia":"有数据",
- "Data belum tersedia":"暂无数据",
- "Kasus":"案例",
- "Batang":"支",
- "Jumlah kasus":"案例数量",
- "Jumlah batang":"钢材支数",
- "出口":"出口",
- "方钢":"方钢",
- "质量异常报告及时率":"质量异常报告及时率",
- "库存文件接收率":"库存文件接收率",
- "出勤率":"出勤率",
- "Belum ada karyawan yang dijadwalkan bertugas":"暂无员工排班",
- };
- let lang=localStorage.getItem('t1_language')||'id';
- const originals=new WeakMap();
- function translate(){
-  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
-  while(n=tw.nextNode()){
-   if(!originals.has(n)) originals.set(n,n.nodeValue);
-   const raw=originals.get(n), key=raw.trim();
-   if(dict[key]) n.nodeValue=lang==='zh'?raw.replace(key,dict[key]):raw;
-   else if(lang==='zh'){
-    const prefix=Object.keys(dict).find(k=>k.endsWith(':') && raw.trim().startsWith(k));
-    let translated=prefix?raw.replace(prefix,dict[prefix]):raw;
-    // Translate Indonesian units embedded in dynamic metric values, e.g. "0 Kali",
-    // "100.00% Kasus", and "30 Batang", without changing the numbers.
-    translated=translated
-      .replace(/Kali/gi,'次')
-      .replace(/Kasus/gi,'例')
-      .replace(/Batang/gi,'支');
-    if(translated!==raw)n.nodeValue=translated;
-   }
-  }
-  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
-   ['placeholder','title','aria-label'].forEach(a=>{
-    const v=el.getAttribute(a); if(!v)return;
-    if(!el.dataset['orig'+a])el.dataset['orig'+a]=v;
-    const orig=el.dataset['orig'+a];
-    if(dict[orig])el.setAttribute(a,lang==='zh'?dict[orig]:orig);
-   });
-  });
-  document.documentElement.lang=lang==='zh'?'zh-CN':'id';
-  const b=document.getElementById('languageToggle');
-  if(b){b.textContent=lang==='zh'?'中文 / ID':'ID / 中文';b.title=lang==='zh'?'切换到印度尼西亚语':'Ganti ke Bahasa Mandarin';}
- }
- function start(){
-  const b=document.getElementById('languageToggle');
-  if(b)b.addEventListener('click',()=>{lang=lang==='id'?'zh':'id';localStorage.setItem('t1_language',lang);translate();});
-  translate();
-  new MutationObserver(()=>translate()).observe(document.body,{childList:true,subtree:true,characterData:true});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-})();
-</script>
-</body></html>
+</script></body></html>
