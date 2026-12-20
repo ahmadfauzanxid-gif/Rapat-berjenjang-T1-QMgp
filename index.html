@@ -300,9 +300,6 @@ body.employee-view .admin-only{display:none!important}
 @media(prefers-reduced-motion:reduce){.shift-pie-card,.meeting-chart{transition:none!important}}
 
 
-
-/* Hanya sembunyikan menu navigasi Mode Rapat T1; halaman dan fungsi lain tetap dipertahankan. */
-nav button[data-page="meeting"]{display:none!important}
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><div class="toolbar"><button class="btn dark" id="publicDashboardPresentBtn" type="button">⛶ Presentasi Layar Penuh</button><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div></div>
@@ -574,23 +571,17 @@ function parseBajaTracking(wb,sourceName='File pelacakan baja'){
 }
 function fmtBajaTime(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('id-ID');}
 function isBajaPerluDiproses(x){
- // Filter hanya berdasarkan Hasil Pengolahan dan Keterangan/catatan proses.
- const normText=v=>String(v??'').normalize('NFKC').toUpperCase().replace(/\s+/g,' ').trim();
- const result=normText(x.result);
- const remark=normText(x.remark);
- const note=normText(x.note);
- const workText=[remark,note,normText(x.actual),normText(x.grind)].filter(Boolean).join(' ');
- const hasSeparated=/(^|[^A-Z])DIPISAH(?:KAN)?([^A-Z]|$)|PISAH POTONG ULANG|DIPISAH\/DIPOTONG ULANG/.test(workText);
- const hasAlreadySeparated=/(^|[^A-Z])SUDAH DIPISAH(?:KAN)?([^A-Z]|$)/.test(workText);
- // Catatan tindakan lanjutan tetap wajib masuk, termasuk saat status XM OK.
- const hasRemainingDefect=/MASIH ADA\s*(?:DEFECT\s*)?(?:D\s*\d{1,3}|DEFECT\b)/.test(workText)
-   || /MASIH ADA DEFECT/.test(workText);
- const needsAction=/PERLU DITINDIS|DITINDIS|GURINDA|GERINDA|GRINDA|GRIND(?:ING)?|POTONG ULANG|BELUM LURUS|ULANG MESIN/.test(workText);
+ // Kandidat hanya catatan DIPISAH/DIPISAHKAN; jangan ikutkan catatan SUDAH DIPISAH.
+ const k=norm([x.remark,x.note].filter(Boolean).join(' ')).toUpperCase().replace(/\s+/g,' ').trim();
+ const isSeparated=/(^|[^A-Z])DIPISAH(?:KAN)?([^A-Z]|$)/.test(k) && !/(^|[^A-Z])SUDAH\s+DIPISAH(?:KAN)?([^A-Z]|$)/.test(k);
+ if(!isSeparated)return false;
+ const result=norm(x.result||'').toUpperCase().replace(/\s+/g,' ').trim();
+ // Status XM selalu tetap ditampilkan. XM OK hanya tampil jika masih ada defect tersisa.
  if(result==='XM')return true;
- if(result==='XM OK')return hasRemainingDefect||needsAction;
- if(needsAction||hasRemainingDefect)return true;
- if(hasAlreadySeparated)return false;
- return hasSeparated;
+ const evidence=[x.remark,x.note,x.defect1,x.defect2,x.actual,x.grind,x.result].filter(Boolean).join(' ').toUpperCase().replace(/\s+/g,' ').trim();
+ const hasRemainingDefect=/MASIH ADA\s+(?:DEFECT\s*)?D\s*\d{1,3}\b/.test(evidence);
+ if(result==='XM OK'&&!hasRemainingDefect)return false;
+ return true;
 }
 function renderBaja(){
  const all=[...(bajaTracking.sheets?.['BAJA LEBAR']||[]),...(bajaTracking.sheets?.['BAJA BALOK']||[])],filtered=all.filter(isBajaPerluDiproses),pending=filtered.length;
@@ -681,13 +672,8 @@ function dashboardDailyValue(i,shift){
  return value;
 }
 function latestAvailableWeekIndex(){
- // Pilih hanya kolom yang header-nya benar-benar M1, M2, M3, M4, atau M5.
- // Ini mencegah kolom tanggal harian (misalnya tanggal 10) terbaca sebagai M5.
- const weekIndexes=(boardMeta.weeks||[])
-  .map((label,index)=>({label:String(label??'').trim(),index}))
-  .filter(x=>/^M[1-5]$/i.test(x.label));
- for(let k=weekIndexes.length-1;k>=0;k--){
-  const w=weekIndexes[k].index;
+ // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
+ for(let w=4;w>=0;w--){
   if(IND.some((it,i)=>shifts.some(sh=>hasIndicatorValue((boardData[i+'-'+sh]?.weeks||[])[w]))))return w;
  }
  return -1;
