@@ -300,6 +300,9 @@ body.employee-view .admin-only{display:none!important}
 @media(prefers-reduced-motion:reduce){.shift-pie-card,.meeting-chart{transition:none!important}}
 
 
+
+/* Hanya sembunyikan menu navigasi Mode Rapat T1; halaman dan fungsi lain tetap dipertahankan. */
+nav button[data-page="meeting"]{display:none!important}
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><div class="toolbar"><button class="btn dark" id="publicDashboardPresentBtn" type="button">⛶ Presentasi Layar Penuh</button><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div></div>
