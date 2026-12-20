@@ -558,8 +558,8 @@ const BAJA_SEED={"BAJA LEBAR":[{"kind":"BAJA LEBAR","rowNumber":5,"time":"2026-1
 let bajaTracking={sheets:BAJA_SEED,sourceName:'File pelacakan baja yang diunggah',updatedAt:null},bajaView='ALL';
 function parseBajaTracking(wb,sourceName='File pelacakan baja'){
  const configs=[
- {sheet:'BAJA LEBAR',kind:'BAJA LEBAR',cols:{time:0,group:1,furnace:2,customer:3,size:4,meter:5,remark:6,defect1:7,defect2:8,grind:9,cd:10,cd2:11,location:12,result:13,actual:14,note:15}},
- {sheet:'BAJA BALOK',kind:'BAJA BALOK',cols:{time:0,group:1,furnace:2,combined:3,customer:4,size:5,meter:6,remark:7,defect1:8,defect2:9,grind:10,cd:11,location:12,result:13,actual:14,note:15}}
+ {sheet:'BAJA LEBAR',kind:'BAJA LEBAR',cols:{time:1,group:2,furnace:3,customer:4,size:5,meter:6,remark:7,defect1:8,defect2:9,grind:10,cd:11,cd2:12,location:13,result:14,actual:15,note:16}},
+ {sheet:'BAJA BALOK',kind:'BAJA BALOK',cols:{time:1,group:2,furnace:3,combined:4,customer:5,size:6,meter:7,remark:8,defect1:9,defect2:10,grind:11,cd:12,location:13,result:14,actual:15,note:16}}
  ];
  const out={};
  configs.forEach(cfg=>{const ws=wb.Sheets[cfg.sheet];if(!ws)return;const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true}),records=[];
@@ -569,22 +569,20 @@ function parseBajaTracking(wb,sourceName='File pelacakan baja'){
  if(!out['BAJA LEBAR']&&!out['BAJA BALOK'])throw new Error('Sheet BAJA LEBAR dan BAJA BALOK tidak ditemukan.');
  bajaTracking={sheets:out,sourceName,updatedAt:new Date().toISOString()};return bajaTracking;
 }
-window.fmtBajaTime = function fmtBajaTime(v){
- if(v===null||v===undefined||v==='') return '—';
- const d = v instanceof Date ? v : new Date(v);
- return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('id-ID');
-};
+function fmtBajaTime(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('id-ID');}
 function isBajaPerluDiproses(x){
- // Kandidat hanya catatan DIPISAH/DIPISAHKAN; jangan ikutkan catatan SUDAH DIPISAH.
- const k=norm([x.remark,x.note].filter(Boolean).join(' ')).toUpperCase().replace(/\s+/g,' ').trim();
- const isSeparated=/(^|[^A-Z])DIPISAH(?:KAN)?([^A-Z]|$)/.test(k) && !/(^|[^A-Z])SUDAH\s+DIPISAH(?:KAN)?([^A-Z]|$)/.test(k);
- if(!isSeparated)return false;
- const result=norm(x.result||'').toUpperCase().replace(/\s+/g,' ').trim();
- // Status XM selalu tetap ditampilkan. XM OK hanya tampil jika masih ada defect tersisa.
+ const normText=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/\\s+/g,' ').trim();
+ const remark=normText(x.remark), note=normText(x.note), result=normText(x.result);
+ const combined=normText([x.remark,x.note,x.actual,x.grind].join(' '));
+ // Acuan Excel: pisah/dipisah dan variasi keterangan proses ulang.
+ const separated=/(^|[^A-Z])(?:DI)?PISAH(?:KAN)?(?:[^A-Z]|$)/.test(remark) ||
+                 /PISAH|POTONG ULANG/.test(remark);
+ if(!separated || /SUDAH\\s+(?:DI)?PISAH(?:KAN)?/.test(remark))return false;
+ // XM selalu perlu ditampilkan; XM OK hanya disembunyikan bila tidak ada tindak lanjut tersisa.
  if(result==='XM')return true;
- const evidence=[x.remark,x.note,x.defect1,x.defect2,x.actual,x.grind,x.result].filter(Boolean).join(' ').toUpperCase().replace(/\s+/g,' ').trim();
- const hasRemainingDefect=/MASIH ADA\s+(?:DEFECT\s*)?D\s*\d{1,3}\b/.test(evidence);
- if(result==='XM OK'&&!hasRemainingDefect)return false;
+ const stillNeedsWork=/(MASIH\\s+ADA(?:\\s+DEFECT)?|DEFECT|PERLU\\s+DITINDIS|DITINDIS|GURINDA|GERINDA|GRINDA|POTONG\\s+ULANG|BELUM\\s+LURUS)/.test(combined);
+ if(result==='XM OK')return stillNeedsWork;
+ // Hasil kosong/selain XM OK tetap ditampilkan jika masih ada keterangan pemisahan.
  return true;
 }
 function renderBaja(){
@@ -595,9 +593,18 @@ function renderBaja(){
  $('bajaTable').innerHTML=rows.length?'<table style="min-width:1150px"><thead><tr><th>Jenis</th><th>Jam Inspeksi</th><th>Grup</th><th>No. Tungku</th><th>No. Gabungan</th><th>Pelanggan</th><th>Ukuran</th><th>Meter</th><th>Defect 1</th><th>Defect 2</th><th>Metode Gerinda</th><th>Lokasi</th><th>Hasil Pengolahan</th><th>Keterangan</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+cell(x.kind)+'</td><td>'+cell(fmtBajaTime(x.time))+'</td><td>'+cell(x.group)+'</td><td class="name">'+cell(x.furnace)+'</td><td>'+cell(x.combined)+'</td><td>'+cell(x.customer)+'</td><td>'+cell(x.size)+'</td><td>'+cell(x.meter)+'</td><td>'+cell(x.defect1)+'</td><td>'+cell(x.defect2)+'</td><td>'+cell(x.grind)+'</td><td>'+cell(x.location)+'</td><td>'+cell(x.result)+'</td><td>'+cell([x.remark,x.note].filter(Boolean).join(' • '))+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Tidak ada data yang cocok. Impor file pelacakan baja atau ubah kata pencarian.</div>';
  $('bajaStatus').textContent=all.length?'Menampilkan '+rows.length+' dari '+filtered.length+' baja yang masih perlu diproses. Status XM OK disembunyikan kecuali keterangan masih menyebut MASIH ADA (misalnya D02). Hasil sortir dari '+all.length+' catatan.':'Belum ada data baja yang dimuat.';
 }
-async function loadBajaFile(file){const wb=await workbook(file);parseBajaTracking(wb,file.name);await saveKV('bajaTracking',bajaTracking);renderBaja();renderBajaMeeting();$('bajaStatus').textContent='Berhasil membaca '+file.name+'. Data disimpan di database lokal.';}
+async function loadBajaFile(file){
+ const wb=await workbook(file);
+ parseBajaTracking(wb,file.name);
+ await saveKV('bajaTracking',bajaTracking);
+ renderBaja();renderBajaMeeting();renderMeeting();
+ $('bajaStatus').textContent='Berhasil membaca '+file.name+'. Data tersimpan dan pembaruan akan disinkronkan ke Firebase bila Anda masuk sebagai Admin.';
+ // Upload/perintah pembaruan dari Admin langsung menandai data bersama untuk disinkronkan.
+ if(typeof window.__t1CloudNotify==='function')window.__t1CloudNotify();
+}
 $('bajaFileInput').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{await loadBajaFile(f)}catch(err){alert('Gagal membaca file pelacakan baja: '+err.message)}e.target.value=''};
-$('bajaRefreshBtn').onclick=renderBaja;$('bajaSearch').oninput=renderBaja;
+$('bajaRefreshBtn').onclick=async()=>{try{if(folderHandle){await scanFolder()}else{renderBaja();renderBajaMeeting();renderMeeting();$('bajaStatus').textContent='Tampilan diperbarui dari data terakhir yang sudah dimuat. Untuk memuat isi Excel terbaru, gunakan Impor File Pelacakan Baja.'}}catch(err){$('bajaStatus').textContent='Pembaruan gagal: '+err.message}};
+$('bajaSearch').oninput=renderBaja;
 $('bajaAllTab').onclick=()=>{bajaView='ALL';$('bajaAllTab').className='btn';$('bajaLebarTab').className='btn secondary';$('bajaBalokTab').className='btn secondary';renderBaja()};
 $('bajaLebarTab').onclick=()=>{bajaView='BAJA LEBAR';$('bajaAllTab').className='btn secondary';$('bajaLebarTab').className='btn';$('bajaBalokTab').className='btn secondary';renderBaja()};
 $('bajaBalokTab').onclick=()=>{bajaView='BAJA BALOK';$('bajaAllTab').className='btn secondary';$('bajaLebarTab').className='btn secondary';$('bajaBalokTab').className='btn';renderBaja()};
@@ -1184,7 +1191,7 @@ window.__T1={
    await replace('manual',snapshot.manual||[]);
    employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());
    boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;
-   renderAll();renderBaja();renderMeeting();
+   renderAll();renderBaja();renderBajaMeeting();renderMeeting();
   } finally {window.__t1ApplyingCloud=false}
  }
 };
