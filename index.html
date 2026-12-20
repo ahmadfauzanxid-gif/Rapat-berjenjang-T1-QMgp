@@ -653,13 +653,12 @@ function hasIndicatorValue(v){
  const t=String(v).trim().toLowerCase();
  return !['nan','nan%','—','-','off','/','null','undefined'].includes(t);
 }
-// Grafik lingkaran per shift selalu membaca kolom tanggal ke-7
-// pada bagian "Data 7 Hari Terakhir" (kolom paling kanan), bukan
-// nilai terakhir yang kebetulan terisi atau kolom "Bulan ini".
+// Grafik per shift memakai kolom tanggal paling kanan (tanggal terbaru pada tabel),
+// bukan kolom "Bulan ini".
 function latestDailyValue(i,shift){
  const row=boardData[i+'-'+shift];
- if(!row||!Array.isArray(row.days)||row.days.length<7)return null;
- return row.days[6];
+ if(!row||!Array.isArray(row.days)||!row.days.length)return null;
+ return row.days[row.days.length-1];
 }
 function latestAvailableWeekIndex(){
  // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
