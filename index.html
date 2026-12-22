@@ -387,7 +387,7 @@ body.employee-view .admin-only{display:none!important}
   <div class="shift-pies" id="shiftPieCards"></div>
  </section>
  <section class="panel" id="periodPiePanel">
-  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca kolom Bulan ini.</span></div></div>
+  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca Excel sheet T1 kolom J (Bulan ini).</span></div></div>
   <div class="sectionhead"><div><h3 id="weeklyChartTitle">Pencapaian Mingguan</h3><span class="note" id="weeklyChartPeriod">Minggu terbaru yang tersedia</span></div></div>
   <div class="shift-pies" id="weeklyPieCards"></div>
   <div class="sectionhead" style="margin-top:18px"><div><h3>Pencapaian Bulanan</h3><span class="note" id="monthlyChartPeriod">Bulan berjalan</span></div></div>
@@ -640,6 +640,9 @@ function parseT1(wb){
    if(i<0) continue;
    let o=boardData[i+'-'+shift]||{};
    o.months=[row[6],row[7],row[8]];
+   // Sumber terkunci grafik bulanan: sheet T1, kolom J (Bulan ini).
+   // Disimpan terpisah agar tidak tertimpa oleh data produksi atau input manual.
+   o.monthT1=row[9]??null;
    o.month=row[9];
    o.weeks=row.slice(10,15);
    o.days=row.slice(15,22);
@@ -716,10 +719,12 @@ function weeklyChartValue(i,sh){
  const values=boardData[i+'-'+sh]?.weeks||[];
  return hasIndicatorValue(values[index])?values[index]:null;
 }
-// ATURAN TETAP GRAFIK BULANAN T1: hanya nilai dari kolom "Bulan ini"
-// (kolom J pada sheet T1), tidak pernah mengambil M1-M4 atau bulan sebelumnya.
+// ATURAN TERKUNCI GRAFIK BULANAN T1:
+// hanya membaca monthT1 yang diisi langsung dari sheet T1 kolom J.
+// Tidak memakai month umum karena nilainya dapat berasal dari input manual,
+// sheet produksi, atau sumber lain. Tidak ada fallback ke M1-M4/tanggal.
 function monthlyChartValue(i,sh){
- const value=boardData[i+'-'+sh]?.month;
+ const value=boardData[i+'-'+sh]?.monthT1;
  return hasIndicatorValue(value)?value:null;
 }
 function renderPeriodPieSet(containerId,periodLabel,getValue,chartPrefix){
@@ -763,7 +768,7 @@ function renderCharts(){
  const weekName=weekIndex>=0?(boardMeta.weeks?.[weekIndex]||('M'+(weekIndex+1))):'Belum ada data mingguan';
  const weekTitle=$('weeklyChartPeriod');if(weekTitle)weekTitle.textContent='Sumber data: '+weekName+' (minggu terakhir yang terisi)';
  const monthName=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
- const monthTitle=$('monthlyChartPeriod');if(monthTitle)monthTitle.textContent='Sumber data: kolom Bulan ini • '+monthName;
+ const monthTitle=$('monthlyChartPeriod');if(monthTitle)monthTitle.textContent='Sumber data: Excel sheet T1 • kolom J (Bulan ini) • '+monthName;
  renderPeriodPieSet('weeklyPieCards','mingguan',weeklyChartValue,'weeklyPie');
  renderPeriodPieSet('monthlyPieCards','bulanan',monthlyChartValue,'monthlyPie');
 }
@@ -1040,7 +1045,7 @@ function renderMeeting(){
  const meetingWeekIndex=latestAvailableWeekIndex();
  const meetingWeekName=meetingWeekIndex>=0?(boardMeta.weeks?.[meetingWeekIndex]||('M'+(meetingWeekIndex+1))):'Belum ada data mingguan';
  const mw=$('meetingWeeklyPeriod');if(mw)mw.textContent='Sumber data: '+meetingWeekName+' • minggu terakhir terisi';
- const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: kolom Bulan ini • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
+ const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: Excel sheet T1 • kolom J (Bulan ini) • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
  renderMeetingPeriodPieSet('weeklyMeetingPieCards',weeklyChartValue,'meetWeek');
  renderMeetingPeriodPieSet('monthlyMeetingPieCards',monthlyChartValue,'meetMonth');
  renderRotationPlanStatus();
@@ -1169,7 +1174,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 window.__T1={
  async exportPublicSnapshot(){
   const safeBoardData={};
-  Object.entries(boardData||{}).forEach(([key,o])=>{o=o||{};safeBoardData[key]={months:Array.isArray(o.months)?o.months.slice(0,3):[],month:o.month??null,weeks:Array.isArray(o.weeks)?o.weeks.slice(0,5):[],days:Array.isArray(o.days)?o.days.slice(0,7):[],trend:o.trend||'—'};});
+  Object.entries(boardData||{}).forEach(([key,o])=>{o=o||{};safeBoardData[key]={months:Array.isArray(o.months)?o.months.slice(0,3):[],month:o.month??null,monthT1:o.monthT1??null,weeks:Array.isArray(o.weeks)?o.weeks.slice(0,5):[],days:Array.isArray(o.days)?o.days.slice(0,7):[],trend:o.trend||'—'};});
   const all=[...(bajaTracking.sheets?.['BAJA LEBAR']||[]),...(bajaTracking.sheets?.['BAJA BALOK']||[])];
   const rows=all.filter(isBajaPerluDiproses);
   return {boardData:safeBoardData,boardMeta:{months:(boardMeta.months||[]).slice(0,4),weeks:(boardMeta.weeks||[]).slice(0,5),days:(boardMeta.days||[]).slice(0,7)},bajaSummary:{total:rows.length,lebar:rows.filter(x=>x.kind==='BAJA LEBAR').length,balok:rows.filter(x=>x.kind==='BAJA BALOK').length,updatedAt:bajaTracking.updatedAt||null},updatedAt:new Date().toISOString()};
@@ -1481,7 +1486,7 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan。":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
  "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan.":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
  "Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.":"每个圆环显示达到目标的指标数量。各项指标的实际数值显示在图表下方。",
- "Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca kolom Bulan ini.":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
+ "Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca Excel sheet T1 kolom J (Bulan ini).":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
  "Minggu terbaru yang tersedia":"最近一个有数据的星期",
  "Bulan berjalan":"本月",
  "Sumber data belum dimuat":"数据源尚未加载",
