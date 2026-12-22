@@ -300,6 +300,21 @@ body.employee-view .admin-only{display:none!important}
 @media(prefers-reduced-motion:reduce){.shift-pie-card,.meeting-chart{transition:none!important}}
 
 
+
+/* Penyempurnaan terbatas: grafik mingguan dan bulanan */
+#weeklyPieCards .shift-pie-card,#monthlyPieCards .shift-pie-card,
+#weeklyMeetingPieCards .meeting-chart,#monthlyMeetingPieCards .meeting-chart{
+ background:linear-gradient(160deg,#ffffff 0%,#f6fbff 100%);
+ border:1px solid #d8e5ef!important;
+ box-shadow:0 8px 22px rgba(25,70,105,.07)!important;
+}
+#weeklyPieCards .shift-pie-card h4,#monthlyPieCards .shift-pie-card h4,
+#weeklyMeetingPieCards .meeting-chart h3,#monthlyMeetingPieCards .meeting-chart h3{
+ color:#173b56;letter-spacing:.2px;font-weight:750;
+}
+#weeklyPieCards .shift-values,#monthlyPieCards .shift-values{
+ margin-top:12px;border-top:1px solid #e5edf3;padding-top:7px;
+}
 </style></head>
 <body>
 <div id="publicBar"><span><strong>Dashboard T1 — Tampilan Publik</strong> • Data ringkasan operasional saja</span><div class="toolbar"><button class="btn dark" id="publicDashboardPresentBtn" type="button">⛶ Presentasi Layar Penuh</button><button class="btn" id="showAdminLogin" type="button">Login Administrator</button></div></div>
@@ -372,7 +387,7 @@ body.employee-view .admin-only{display:none!important}
   <div class="shift-pies" id="shiftPieCards"></div>
  </section>
  <section class="panel" id="periodPiePanel">
-  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan otomatis memakai minggu terakhir yang memiliki data (M1–M5). Grafik bulanan hanya memakai data bulan ini.</span></div></div>
+  <div class="sectionhead"><div><h2>Grafik Lingkaran Mingguan dan Bulanan</h2><span class="note" id="periodChartNote">Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca kolom Bulan ini.</span></div></div>
   <div class="sectionhead"><div><h3 id="weeklyChartTitle">Pencapaian Mingguan</h3><span class="note" id="weeklyChartPeriod">Minggu terbaru yang tersedia</span></div></div>
   <div class="shift-pies" id="weeklyPieCards"></div>
   <div class="sectionhead" style="margin-top:18px"><div><h3>Pencapaian Bulanan</h3><span class="note" id="monthlyChartPeriod">Bulan berjalan</span></div></div>
@@ -454,7 +469,7 @@ body.employee-view .admin-only{display:none!important}
   <section class="meeting-slide active" data-slide="0" aria-label="Slide 1: Ringkasan dan grafik">
    <div class="meeting-slide-heading"><span>SLIDE 1 / 3</span><h2>RINGKASAN & GRAFIK KINERJA</h2><p>Indikator utama dan pencapaian Shift A, B, dan C.</p></div>
  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">KINERJA OPERASIONAL</span><h2>Grafik Lingkaran Pencapaian per Shift</h2><p>Ringkasan indikator harian untuk Shift A, B, dan C.</p></div><div class="meeting-charts" id="meetingCharts"></div></section>
-  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN MINGGUAN</span><h2 id="meetingWeeklyTitle">Grafik Mingguan</h2><p id="meetingWeeklyPeriod">Minggu terakhir yang memiliki data (M1–M5).</p></div><div class="meeting-charts" id="weeklyMeetingPieCards"></div></section>
+  <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN MINGGUAN</span><h2 id="meetingWeeklyTitle">Grafik Mingguan</h2><p id="meetingWeeklyPeriod">Minggu terakhir yang terisi (M1–M4).</p></div><div class="meeting-charts" id="weeklyMeetingPieCards"></div></section>
   <section class="panel meeting-section meeting-chart-section"><div class="meeting-section-heading"><span class="meeting-section-kicker">PENCAPAIAN BULANAN</span><h2>Grafik Bulanan</h2><p id="meetingMonthlyPeriod">Data bulan berjalan.</p></div><div class="meeting-charts" id="monthlyMeetingPieCards"></div></section>
 
   </section>
@@ -558,8 +573,8 @@ const BAJA_SEED={"BAJA LEBAR":[{"kind":"BAJA LEBAR","rowNumber":5,"time":"2026-1
 let bajaTracking={sheets:BAJA_SEED,sourceName:'File pelacakan baja yang diunggah',updatedAt:null},bajaView='ALL';
 function parseBajaTracking(wb,sourceName='File pelacakan baja'){
  const configs=[
- {sheet:'BAJA LEBAR',kind:'BAJA LEBAR',cols:{time:0,group:1,furnace:2,customer:3,size:4,meter:5,remark:6,defect1:7,defect2:8,grind:9,cd:10,cd2:11,location:12,result:13,actual:14,note:15}},
- {sheet:'BAJA BALOK',kind:'BAJA BALOK',cols:{time:0,group:1,furnace:2,combined:3,customer:4,size:5,meter:6,remark:7,defect1:8,defect2:9,grind:10,cd:11,location:12,result:13,actual:14,note:15}}
+ {sheet:'BAJA LEBAR',kind:'BAJA LEBAR',cols:{time:1,group:2,furnace:3,customer:4,size:5,meter:6,remark:7,defect1:8,defect2:9,grind:10,cd:11,cd2:12,location:13,result:14,actual:15,note:16}},
+ {sheet:'BAJA BALOK',kind:'BAJA BALOK',cols:{time:1,group:2,furnace:3,combined:4,customer:5,size:6,meter:7,remark:8,defect1:9,defect2:10,grind:11,cd:12,location:13,result:14,actual:15,note:16}}
  ];
  const out={};
  configs.forEach(cfg=>{const ws=wb.Sheets[cfg.sheet];if(!ws)return;const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true}),records=[];
@@ -571,16 +586,18 @@ function parseBajaTracking(wb,sourceName='File pelacakan baja'){
 }
 function fmtBajaTime(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString('id-ID');}
 function isBajaPerluDiproses(x){
- // Kandidat hanya catatan DIPISAH/DIPISAHKAN; jangan ikutkan catatan SUDAH DIPISAH.
- const k=norm([x.remark,x.note].filter(Boolean).join(' ')).toUpperCase().replace(/\s+/g,' ').trim();
- const isSeparated=/(^|[^A-Z])DIPISAH(?:KAN)?([^A-Z]|$)/.test(k) && !/(^|[^A-Z])SUDAH\s+DIPISAH(?:KAN)?([^A-Z]|$)/.test(k);
- if(!isSeparated)return false;
- const result=norm(x.result||'').toUpperCase().replace(/\s+/g,' ').trim();
- // Status XM selalu tetap ditampilkan. XM OK hanya tampil jika masih ada defect tersisa.
+ const normText=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/\\s+/g,' ').trim();
+ const remark=normText(x.remark), note=normText(x.note), result=normText(x.result);
+ const combined=normText([x.remark,x.note,x.actual,x.grind].join(' '));
+ // Acuan Excel: pisah/dipisah dan variasi keterangan proses ulang.
+ const separated=/(^|[^A-Z])(?:DI)?PISAH(?:KAN)?(?:[^A-Z]|$)/.test(remark) ||
+                 /PISAH|POTONG ULANG/.test(remark);
+ if(!separated || /SUDAH\\s+(?:DI)?PISAH(?:KAN)?/.test(remark))return false;
+ // XM selalu perlu ditampilkan; XM OK hanya disembunyikan bila tidak ada tindak lanjut tersisa.
  if(result==='XM')return true;
- const evidence=[x.remark,x.note,x.defect1,x.defect2,x.actual,x.grind,x.result].filter(Boolean).join(' ').toUpperCase().replace(/\s+/g,' ').trim();
- const hasRemainingDefect=/MASIH ADA\s+(?:DEFECT\s*)?D\s*\d{1,3}\b/.test(evidence);
- if(result==='XM OK'&&!hasRemainingDefect)return false;
+ const stillNeedsWork=/(MASIH\\s+ADA(?:\\s+DEFECT)?|DEFECT|PERLU\\s+DITINDIS|DITINDIS|GURINDA|GERINDA|GRINDA|POTONG\\s+ULANG|BELUM\\s+LURUS)/.test(combined);
+ if(result==='XM OK')return stillNeedsWork;
+ // Hasil kosong/selain XM OK tetap ditampilkan jika masih ada keterangan pemisahan.
  return true;
 }
 function renderBaja(){
@@ -591,9 +608,18 @@ function renderBaja(){
  $('bajaTable').innerHTML=rows.length?'<table style="min-width:1150px"><thead><tr><th>Jenis</th><th>Jam Inspeksi</th><th>Grup</th><th>No. Tungku</th><th>No. Gabungan</th><th>Pelanggan</th><th>Ukuran</th><th>Meter</th><th>Defect 1</th><th>Defect 2</th><th>Metode Gerinda</th><th>Lokasi</th><th>Hasil Pengolahan</th><th>Keterangan</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+cell(x.kind)+'</td><td>'+cell(fmtBajaTime(x.time))+'</td><td>'+cell(x.group)+'</td><td class="name">'+cell(x.furnace)+'</td><td>'+cell(x.combined)+'</td><td>'+cell(x.customer)+'</td><td>'+cell(x.size)+'</td><td>'+cell(x.meter)+'</td><td>'+cell(x.defect1)+'</td><td>'+cell(x.defect2)+'</td><td>'+cell(x.grind)+'</td><td>'+cell(x.location)+'</td><td>'+cell(x.result)+'</td><td>'+cell([x.remark,x.note].filter(Boolean).join(' • '))+'</td></tr>').join('')+'</tbody></table>':'<div class="roster-empty">Tidak ada data yang cocok. Impor file pelacakan baja atau ubah kata pencarian.</div>';
  $('bajaStatus').textContent=all.length?'Menampilkan '+rows.length+' dari '+filtered.length+' baja yang masih perlu diproses. Status XM OK disembunyikan kecuali keterangan masih menyebut MASIH ADA (misalnya D02). Hasil sortir dari '+all.length+' catatan.':'Belum ada data baja yang dimuat.';
 }
-async function loadBajaFile(file){const wb=await workbook(file);parseBajaTracking(wb,file.name);await saveKV('bajaTracking',bajaTracking);renderBaja();renderBajaMeeting();$('bajaStatus').textContent='Berhasil membaca '+file.name+'. Data disimpan di database lokal.';}
+async function loadBajaFile(file){
+ const wb=await workbook(file);
+ parseBajaTracking(wb,file.name);
+ await saveKV('bajaTracking',bajaTracking);
+ renderBaja();renderBajaMeeting();renderMeeting();
+ $('bajaStatus').textContent='Berhasil membaca '+file.name+'. Data tersimpan dan pembaruan akan disinkronkan ke Firebase bila Anda masuk sebagai Admin.';
+ // Upload/perintah pembaruan dari Admin langsung menandai data bersama untuk disinkronkan.
+ if(typeof window.__t1CloudNotify==='function')window.__t1CloudNotify();
+}
 $('bajaFileInput').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{await loadBajaFile(f)}catch(err){alert('Gagal membaca file pelacakan baja: '+err.message)}e.target.value=''};
-$('bajaRefreshBtn').onclick=renderBaja;$('bajaSearch').oninput=renderBaja;
+$('bajaRefreshBtn').onclick=async()=>{try{if(folderHandle){await scanFolder()}else{renderBaja();renderBajaMeeting();renderMeeting();$('bajaStatus').textContent='Tampilan diperbarui dari data terakhir yang sudah dimuat. Untuk memuat isi Excel terbaru, gunakan Impor File Pelacakan Baja.'}}catch(err){$('bajaStatus').textContent='Pembaruan gagal: '+err.message}};
+$('bajaSearch').oninput=renderBaja;
 $('bajaAllTab').onclick=()=>{bajaView='ALL';$('bajaAllTab').className='btn';$('bajaLebarTab').className='btn secondary';$('bajaBalokTab').className='btn secondary';renderBaja()};
 $('bajaLebarTab').onclick=()=>{bajaView='BAJA LEBAR';$('bajaAllTab').className='btn secondary';$('bajaLebarTab').className='btn';$('bajaBalokTab').className='btn secondary';renderBaja()};
 $('bajaBalokTab').onclick=()=>{bajaView='BAJA BALOK';$('bajaAllTab').className='btn secondary';$('bajaLebarTab').className='btn secondary';$('bajaBalokTab').className='btn';renderBaja()};
@@ -671,12 +697,30 @@ function dashboardDailyValue(i,shift){
  if(value===null||value===undefined||value===''||value==='/'||value==='OFF')return null;
  return value;
 }
+// ATURAN TETAP GRAFIK MINGGUAN T1:
+// Sumber hanya empat kolom pertama pada area mingguan: M1, M2, M3, M4.
+// Pilih kolom paling kanan yang memiliki setidaknya satu nilai valid.
+// Elemen kelima pada array lama tidak pernah dibaca karena pada sheet T1
+// kolom setelah M4 sudah masuk ke area tanggal harian, bukan M5.
 function latestAvailableWeekIndex(){
- // Pilih satu minggu paling akhir yang berisi setidaknya satu nilai sah pada papan T1.
- for(let w=4;w>=0;w--){
+ const weeklyColumns=[0,1,2,3];
+ for(let k=weeklyColumns.length-1;k>=0;k--){
+  const w=weeklyColumns[k];
   if(IND.some((it,i)=>shifts.some(sh=>hasIndicatorValue((boardData[i+'-'+sh]?.weeks||[])[w]))))return w;
  }
  return -1;
+}
+function weeklyChartValue(i,sh){
+ const index=latestAvailableWeekIndex();
+ if(index<0)return null;
+ const values=boardData[i+'-'+sh]?.weeks||[];
+ return hasIndicatorValue(values[index])?values[index]:null;
+}
+// ATURAN TETAP GRAFIK BULANAN T1: hanya nilai dari kolom "Bulan ini"
+// (kolom J pada sheet T1), tidak pernah mengambil M1-M4 atau bulan sebelumnya.
+function monthlyChartValue(i,sh){
+ const value=boardData[i+'-'+sh]?.month;
+ return hasIndicatorValue(value)?value:null;
 }
 function renderPeriodPieSet(containerId,periodLabel,getValue,chartPrefix){
  const host=$(containerId);if(!host)return;
@@ -720,8 +764,8 @@ function renderCharts(){
  const weekTitle=$('weeklyChartPeriod');if(weekTitle)weekTitle.textContent='Sumber data: '+weekName+' (minggu terakhir yang terisi)';
  const monthName=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
  const monthTitle=$('monthlyChartPeriod');if(monthTitle)monthTitle.textContent='Sumber data: kolom Bulan ini • '+monthName;
- renderPeriodPieSet('weeklyPieCards','mingguan',(i,sh)=>weekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[weekIndex],'weeklyPie');
- renderPeriodPieSet('monthlyPieCards','bulanan',(i,sh)=>boardData[i+'-'+sh]?.month??null,'monthlyPie');
+ renderPeriodPieSet('weeklyPieCards','mingguan',weeklyChartValue,'weeklyPie');
+ renderPeriodPieSet('monthlyPieCards','bulanan',monthlyChartValue,'monthlyPie');
 }
 function renderAll(){
  fillEmployeeCatalog();renderBoard();renderCharts();
@@ -997,8 +1041,8 @@ function renderMeeting(){
  const meetingWeekName=meetingWeekIndex>=0?(boardMeta.weeks?.[meetingWeekIndex]||('M'+(meetingWeekIndex+1))):'Belum ada data mingguan';
  const mw=$('meetingWeeklyPeriod');if(mw)mw.textContent='Sumber data: '+meetingWeekName+' • minggu terakhir terisi';
  const mm=$('meetingMonthlyPeriod');if(mm)mm.textContent='Sumber data: kolom Bulan ini • '+new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date());
- renderMeetingPeriodPieSet('weeklyMeetingPieCards',(i,sh)=>meetingWeekIndex<0?null:(boardData[i+'-'+sh]?.weeks||[])[meetingWeekIndex],'meetWeek');
- renderMeetingPeriodPieSet('monthlyMeetingPieCards',(i,sh)=>boardData[i+'-'+sh]?.month??null,'meetMonth');
+ renderMeetingPeriodPieSet('weeklyMeetingPieCards',weeklyChartValue,'meetWeek');
+ renderMeetingPeriodPieSet('monthlyMeetingPieCards',monthlyChartValue,'meetMonth');
  renderRotationPlanStatus();
  const rosterSource=activeRoster&&Array.isArray(activeRoster.employees)?activeRoster.employees:employees;
  const rosterShifts=['A','B','C','R'];
@@ -1175,7 +1219,7 @@ window.__T1={
    await replace('manual',snapshot.manual||[]);
    employees=await req(store('employees').getAll());manual=await req(store('manual').getAll());
    boardData=await getKV('boardData')||{};boardMeta=await getKV('boardMeta')||boardMeta;activeRoster=await getKV('activeRoster')||null;preparedRosters=await getKV('preparedRosters')||{};rosterHistory=await getKV('rosterHistory')||[];bajaTracking=await getKV('bajaTracking')||bajaTracking;
-   renderAll();renderBaja();renderMeeting();
+   renderAll();renderBaja();renderBajaMeeting();renderMeeting();
   } finally {window.__t1ApplyingCloud=false}
  }
 };
@@ -1437,7 +1481,7 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan。":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
  "Ringkasan jumlah saja; rincian pelanggan, nomor tungku, defect, dan data personel tidak dipublikasikan.":"仅显示数量摘要；客户、炉号、缺陷和员工详细资料不公开。",
  "Setiap lingkaran menunjukkan jumlah indikator yang mencapai target. Nilai aktual masing-masing indikator ditampilkan di bawah grafik.":"每个圆环显示达到目标的指标数量。各项指标的实际数值显示在图表下方。",
- "Grafik mingguan otomatis memakai minggu terakhir yang memiliki data (M1–M5). Grafik bulanan hanya memakai data bulan ini.":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
+ "Grafik mingguan membaca kolom terakhir yang terisi dari M1–M4 saja. Grafik bulanan hanya membaca kolom Bulan ini.":"每周图表自动采用最近一个有数据的星期（M1–M5）。月度图表仅采用本月数据。",
  "Minggu terbaru yang tersedia":"最近一个有数据的星期",
  "Bulan berjalan":"本月",
  "Sumber data belum dimuat":"数据源尚未加载",
@@ -1455,7 +1499,7 @@ setInterval(()=>{if(!currentUser)return;if(currentRole==='admin'&&localPending)p
  "Indikator utama dan pencapaian Shift A, B, dan C.":"A班、B班和C班的主要指标及完成情况。",
  "Ringkasan indikator harian untuk Shift A, B, dan C.":"A班、B班和C班的每日指标摘要。",
  "Grafik Mingguan":"每周图表",
- "Minggu terakhir yang memiliki data (M1–M5).":"最近一个有数据的星期（M1–M5）。",
+ "Minggu terakhir yang terisi (M1–M4).":"最近一个有数据的星期（M1–M5）。",
  "Grafik Bulanan":"月度图表",
  "Data bulan berjalan.":"本月数据。",
  "SLIDE 2 / 3":"幻灯片 2 / 3",
